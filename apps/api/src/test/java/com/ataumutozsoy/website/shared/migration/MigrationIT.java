@@ -1,5 +1,6 @@
 package com.ataumutozsoy.website.shared.migration;
 
+import static com.ataumutozsoy.website.support.PostgresDatabase.SENTINEL_PASSWORD;
 import static com.ataumutozsoy.website.support.PostgresDatabase.admin;
 import static com.ataumutozsoy.website.support.PostgresDatabase.jdbcUrl;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -17,10 +18,17 @@ import java.util.stream.Stream;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ConfigurableApplicationContext;
 
-/** Spec 0001, AC-4: migrations create the schema; a mismatching schema stops startup. */
+/**
+ * Spec 0001, AC-4: migrations create the schema; a mismatching schema stops startup. AC-5: neither
+ * path prints the database password (the failing startup is where a config dump would show).
+ */
+@ExtendWith(OutputCaptureExtension.class)
 class MigrationIT {
 
   private static final Pattern VERSION = Pattern.compile("^V(\\d+)__.*\\.sql$");
@@ -31,17 +39,18 @@ class MigrationIT {
   }
 
   @Test
-  void anEmptyDatabaseIsMigratedToTheLatestVersion() throws IOException {
+  void anEmptyDatabaseIsMigratedToTheLatestVersion(CapturedOutput output) throws IOException {
     admin("CREATE DATABASE empty_db");
     try (ConfigurableApplicationContext app = start("empty_db")) {
       Flyway flyway = app.getBean(Flyway.class);
       assertThat(flyway.info().current().getVersion().getVersion())
           .isEqualTo(String.valueOf(latestMigrationVersion()));
     }
+    assertThat(output.getAll()).doesNotContain(SENTINEL_PASSWORD);
   }
 
   @Test
-  void aSchemaThatDoesNotMatchTheMigrationsStopsStartup() {
+  void aSchemaThatDoesNotMatchTheMigrationsStopsStartup(CapturedOutput output) {
     admin("CREATE DATABASE mismatch_db");
     Flyway.configure()
         .dataSource(
@@ -55,6 +64,7 @@ class MigrationIT {
     assertThatThrownBy(() -> start("mismatch_db").close())
         .hasStackTraceContaining("Validate failed")
         .hasStackTraceContaining("checksum mismatch");
+    assertThat(output.getAll()).contains("Validate failed").doesNotContain(SENTINEL_PASSWORD);
   }
 
   private static ConfigurableApplicationContext start(String database) {

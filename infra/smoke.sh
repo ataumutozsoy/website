@@ -4,6 +4,7 @@
 #   AC-11 the API publishes no port; the public entry point serves no health details
 #   AC-2  database stopped → GET / still renders, status shows database down
 #   AC-3  API stopped → GET / → 503 "temporarily unavailable", no internals
+#   AC-5  the generated database password appears in no log line of any service
 #   AC-7  down -v leaves no container, network or volume of the project
 # Resource hygiene: a fixed project name, `down -v` on every exit path, the exit code kept.
 set -u
@@ -14,7 +15,8 @@ URL=http://127.0.0.1:4321/
 tmp=$(mktemp -d)
 env_file="$tmp/smoke.env"
 # Throwaway credentials, generated per run — never the developer's .env.
-printf 'DB_NAME=website\nDB_USER=website\nDB_PASSWORD=%s\n' "smoke-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')" >"$env_file"
+password="smoke-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
+printf 'DB_NAME=website\nDB_USER=website\nDB_PASSWORD=%s\n' "$password" >"$env_file"
 compose() { docker compose -p "$PROJECT" -f infra/docker-compose.yml --env-file "$env_file" "$@"; }
 
 cleanup() {
@@ -76,6 +78,12 @@ for internal in ECONNREFUSED ENOTFOUND 'api:8081' TypeError Exception; do
   ! grep -q "$internal" "$tmp/body" || fail "AC-3 page leaks '$internal'"
 done
 ok "AC-3 API stopped → 503 temporarily-unavailable page, no internals"
+
+# --- AC-5 (review round 1, L-1): every log line the stack wrote, all services
+compose logs --no-color >"$tmp/logs" 2>&1 || fail "AC-5 could not read the stack's logs"
+[ -s "$tmp/logs" ] || fail "AC-5 the stack wrote no logs to check"
+! grep -qF "$password" "$tmp/logs" || fail "AC-5 the database password appears in the stack's logs"
+ok "AC-5 the database password appears in no service's log"
 
 # --- AC-7
 compose down -v --remove-orphans >/dev/null 2>&1 || fail "AC-7 down failed"
