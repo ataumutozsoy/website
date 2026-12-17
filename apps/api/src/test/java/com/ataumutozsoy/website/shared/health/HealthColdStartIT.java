@@ -28,12 +28,22 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Spec 0001, AC-2 (review round 1, M-1): the database goes down right after the API started, before
- * any health call. The report must still answer within the web's 2 s budget.
+ * any health call. The report must still carry the schema version (read at startup, no database
+ * round trip) and answer within the web's 2 s budget.
+ *
+ * <p>The context key is unique ({@code test.context}): Spring caches test contexts by
+ * configuration, and a context another class already used has the schema version cached through the
+ * health path, which would hide a missing startup read (review round 2, M-1).
+ *
+ * <p>The management servlet is warmed first with a request that never touches the database: the
+ * very first HTTP request pays a one-off JVM warm-up (0.4-1.5 s on a loaded 8 GB machine) that has
+ * nothing to do with the outage and made a wall-clock assertion flaky (R-03). The cold first visit
+ * on the real stack is measured by {@code infra/smoke.sh} (review round 2, L-1).
  */
 @ExtendWith(OutputCaptureExtension.class)
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "management.server.port=0")
+    properties = {"management.server.port=0", "test.context=health-cold-start"})
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class HealthColdStartIT {
 
