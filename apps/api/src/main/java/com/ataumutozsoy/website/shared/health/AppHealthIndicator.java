@@ -1,0 +1,49 @@
+package com.ataumutozsoy.website.shared.health;
+
+import java.util.Optional;
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationInfo;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthIndicator;
+import org.springframework.boot.info.BuildProperties;
+import org.springframework.stereotype.Component;
+
+/**
+ * The "app" health component: the API version (from the build, never hand-written) and the applied
+ * schema version (from Flyway). The database state itself is the standard "db" component. Reachable
+ * only on the management port, inside the stack (spec 0001, AC-11).
+ */
+@Component("app")
+public class AppHealthIndicator implements HealthIndicator {
+
+  private final ObjectProvider<BuildProperties> buildProperties;
+  private final Flyway flyway;
+
+  public AppHealthIndicator(ObjectProvider<BuildProperties> buildProperties, Flyway flyway) {
+    this.buildProperties = buildProperties;
+    this.flyway = flyway;
+  }
+
+  @Override
+  public Health health() {
+    String version =
+        Optional.ofNullable(buildProperties.getIfAvailable())
+            .map(BuildProperties::getVersion)
+            .orElse("unknown");
+    return Health.up()
+        .withDetail("version", version)
+        .withDetail("schemaVersion", schemaVersion().orElse(null))
+        .build();
+  }
+
+  private Optional<String> schemaVersion() {
+    try {
+      MigrationInfo current = flyway.info().current();
+      return Optional.ofNullable(current).map(info -> info.getVersion().getVersion());
+    } catch (RuntimeException databaseUnreachable) {
+      // The "db" component reports the outage; here the version is simply unknown.
+      return Optional.empty();
+    }
+  }
+}

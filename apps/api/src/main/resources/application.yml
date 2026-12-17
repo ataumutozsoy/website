@@ -1,0 +1,33 @@
+# Secrets come only from the environment (docs/security.md); a missing one stops startup,
+# naming the variable (spec 0001, AC-5). See .env.example for the list.
+spring:
+  application:
+    name: website-api
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      connection-timeout: 2000
+  jpa:
+    open-in-view: false # Known trap: hidden N+1 queries otherwise
+    hibernate:
+      ddl-auto: validate # Flyway alone owns the schema
+  flyway:
+    validate-on-migrate: true
+
+server:
+  port: 8080
+
+# Actuator lives on its own port that the stack never publishes (spec 0001, AC-11).
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
