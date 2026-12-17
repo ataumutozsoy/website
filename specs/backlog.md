@@ -21,3 +21,5 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: upgrade when `@astrojs/check` and `typescript-eslint` accept TypeScript 7 (Dependabot PR) — Deferred by: Ata Umut ÖZSOY, 2026-12-17, tooling does not support TS 7 yet
 - **B-2** — OWASP Dependency-Check for the API (`dependencyCheckAnalyze`, High/Critical fail) — Source: spec 0001 clarify Q4 — Severity: Medium
   — Recommendation: add with an NVD API key as a CI secret and a cached NVD database; until then Dependabot alerts cover the API — Deferred by: Ata Umut ÖZSOY, 2026-12-17, first NVD download takes minutes and needs an API key
+- **B-4** — Measure the residue test on Linux (CI) — Source: spec 0001, build step 8 — Severity: Low
+  — Recommendation: on macOS `scripts/residue` counts launchd-started system services as survivors (upstream #30); run both profiles in a Linux CI job, or adopt the upstream fix — Deferred by: Ata Umut ÖZSOY, 2026-12-17, no check-started survivor found on macOS
