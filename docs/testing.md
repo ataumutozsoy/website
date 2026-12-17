@@ -1,6 +1,6 @@
 # Testing
 
-> **Template — filled during bootstrap.**
+> Filled at bootstrap (2026-12-17).
 
 ## The contract
 - Every acceptance criterion maps to at least one test (criterion ↔ test map lives in the plan).
@@ -8,11 +8,36 @@
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-<!-- Test framework(s), where tests live, naming pattern. -->
+| Layer | Tool | Lives in | Profile |
+|---|---|---|---|
+| Unit (api) | JUnit 5 + AssertJ | `apps/api/src/test/java`, `*Test` | fast |
+| Architecture (api) | ArchUnit | `apps/api/src/test/java/.../architecture`, `*Test` | fast |
+| Component (web) | Vitest + Astro Container API | `apps/web/src/**/*.test.ts` | fast |
+| Integration (api) | Spring Boot Test + **Testcontainers (PostgreSQL 17)** | `apps/api/src/test/java`, `*IT` | full |
+| e2e | **Playwright**, Chromium only, `--workers=1`, headless | `apps/web/e2e/*.spec.ts` | full |
+
+- The unit/integration split uses a **selector**: JUnit tag or class-name pattern (`*Test` vs
+  `*IT`), never a file list (Two speeds, rule 4).
+- Coverage: JaCoCo, **≥ 80 % line coverage** on `..domain..` and `..application..`; no threshold for UI.
+- **Determinism (how this stack does it):** in test builds motion is off — `PUBLIC_DISABLE_MOTION=1`
+  disables GSAP/Lottie/Splide autoplay, and Playwright sets `reducedMotion: 'reduce'`; `TZ=UTC`,
+  locale `en-US`; the API uses an injected fixed `Clock` bean in tests; each test creates its own
+  data and never depends on test order; no external services are called.
 
 ## What must be tested
-<!-- e.g. every business rule (BR-n), every boundary/forbidden dependency; the e2e journeys and
-     budget, if the project has e2e at all (Test layers). -->
+- Every business rule BR-1…BR-4 (`docs/domain.md`) and every forbidden dependency
+  (`docs/architecture.md`, ArchUnit).
+- Every sensitive-area change has an integration test: admin endpoints answer `401` without a
+  session and `403` without CSRF; `/api/public/**` never returns drafts; migrations apply on an
+  empty database.
+- A bug fix starts with a test that fails for the bug.
+- **e2e journeys (budget: 2 journeys, ≤ 2 minutes total):**
+  1. Admin logs in → creates a draft post → the draft is *not* on the public site → publishes it → it *is* on the public site.
+  2. Repeated wrong-password logins hit the rate limit.
+  A third journey needs a reason in its spec; over budget, the next test goes a layer down.
+- **App-under-test lifecycle:** the e2e check step owns it — it starts the stack with
+  `docker compose -p website-e2e up` and stops it with `down -v` **in the same step**, keeping
+  the test exit code, so nothing (containers, volumes, data) survives a run.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration

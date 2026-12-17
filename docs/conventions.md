@@ -1,39 +1,69 @@
 # Conventions
 
-> **Template — filled during bootstrap.** Only rules that are real: every rule here should be
-> either enforced by tooling (preferred) or checked in review. Aspirations don't belong here.
+> Decided at bootstrap (2026-12-17). Every rule here is enforced by tooling (preferred) or checked in review.
 
 ## Language
-<!-- Set at bootstrap (step 0) and mirrored in AGENTS.md. Changing it later is allowed — edit both
-     places; existing documents are not translated retroactively. -->
-- Chat language (interviews, sessions): <!-- e.g. Turkish -->
-- Document language (docs/, specs, plans, ADRs, review and verify reports): <!-- e.g. Turkish -->
+- Chat language (interviews, sessions): Turkish
+- Document language (docs/, specs, plans, ADRs, review and verify reports): English
 - Always English (protocol, not prose): ANEW core files, template headings and field labels,
   `Status:` values (Draft / Approved / In progress / Shipped), `Approved by / on:`, `Source:`.
-- Code identifiers, branch names, commit messages: <!-- default English; decide consciously -->
+- Code identifiers, comments, branch names, commit messages: English.
+- Site content: English (single language).
 - Agent messages (handoff summaries, refusals, `Next:` lines): chat language; command names, file
   paths and protocol fields verbatim.
 
 ## Language & framework versions
-<!-- Pin what matters. -->
+| Area | Choice | Pinned by |
+|---|---|---|
+| Runtime (web) | Node 24 LTS | `.nvmrc`, `engines` |
+| Package manager | pnpm 12 | `packageManager` in `package.json` |
+| Front end | Astro 7.5 (SSR, `@astrojs/node`), TypeScript 7.0 strict | `pnpm-lock.yaml` |
+| UI libraries | GSAP + ScrollTrigger, Splide, lottie-web, Shiki, SCSS (Sass) | lockfile; bundled from npm, no CDN |
+| Font | An open-licensed grotesk (Inter or Manrope), self-hosted | decided in the walking skeleton |
+| API | Java 25 LTS, Spring Boot 4.2 (Web, Security, Data JPA, Validation), Flyway | Gradle toolchain + version catalog |
+| Build (api) | Gradle (Kotlin DSL) via wrapper | `gradle-wrapper.properties` |
+| Database | PostgreSQL 17 | compose image tag |
+| Runtime infra | Docker Compose, Caddy, Ubuntu 24.04 | compose / image tags |
+
+Exact versions are fixed in the walking skeleton; upgrades go through Dependabot PRs.
 
 ## Naming
-<!-- Files, types, tests, branches — whatever the team must keep consistent. -->
+- Java: packages `com.ataumutozsoy.website.<module>.<layer>` (`content`, `auth`, `shared`;
+  `web`, `application`, `domain`, `persistence`); classes `PascalCase`; DTOs end in `Request` / `Response`.
+- TypeScript: files `kebab-case.ts`; Astro components `PascalCase.astro`.
+- Database: `snake_case`, plural table names (`posts`, `projects`); Flyway files `V<n>__<description>.sql`.
+- REST: plural nouns, kebab-case paths (`/api/admin/posts/{id}`); JSON fields `camelCase`.
+- SCSS: BEM (`.post-card__title--featured`), one partial per component.
+- Tests: Java `*Test` (unit), `*IT` (integration); web `*.test.ts`; e2e `e2e/*.spec.ts`.
 
 ## Error handling
-<!-- The one blessed pattern. What never leaks to users. -->
+- The API answers errors as **RFC 9457 Problem Details** (`application/problem+json`), from one
+  `@RestControllerAdvice` in `shared`. Never a stack trace, SQL or internal class name to the client.
+- Validation → `400` with per-field messages; not found → `404`; slug or state conflict → `409`;
+  unauthenticated → `401`; missing/invalid CSRF or forbidden → `403`.
+- Unexpected errors are logged with a correlation ID; the client sees only that ID.
+- In `apps/web`, an unreachable API renders a meaningful error page (500/503), never a blank page.
 
 ## Data rules
-<!-- e.g. money/percentages use decimal types; timestamps are UTC; IDs are ... -->
+- IDs are **UUID v7**.
+- Timestamps are `timestamptz` in **UTC**; Java uses `Instant`; displayed in `Europe/Istanbul`.
+  Time comes from an injected `Clock`, never `Instant.now()` directly.
+- Slugs: see BR-3 (`docs/domain.md`), `UNIQUE` in the database.
+- Text is UTF-8. Markdown bodies are stored raw; HTML is produced (and sanitized) when rendering.
+- Schema changes only through Flyway migrations; an applied migration is never edited.
 
 ## Known traps
-<!-- Starts empty. One line per trap of this stack that a builder can know up front:
-     "<trap> — <what to do instead> — from <spec/finding>". A line is added when triage marks a
-     finding real and the reviewer says a build-time rule would have caught it; the human
-     approves it at triage as Amendment A-n and the Developer writes it in the fix round.
-     Builders read this section before the first plan step.
-     A trap that tooling can catch moves to "Enforced by tooling" instead. -->
+- GSAP ScrollTrigger with Astro View Transitions — kill old triggers on page swap (`ScrollTrigger.getAll().forEach(t => t.kill())`) — from bootstrap.
+- Motion and accessibility — GSAP/Lottie/Splide autoplay honor `prefers-reduced-motion`; content stays visible without JavaScript — from bootstrap.
+- Spring `open-in-view` — set `spring.jpa.open-in-view=false` (hidden N+1 queries otherwise) — from bootstrap.
+- Hibernate `ddl-auto` — always `validate`; Flyway alone owns the schema, never `update` — from bootstrap.
+- CSRF with SSR — Astro server-side calls to `/api/admin/**` must forward the session cookie and CSRF token, or they get `403` — from bootstrap.
+- Markdown → HTML XSS — sanitize rendered HTML (or disable raw HTML); admin input is untrusted too — from bootstrap.
+- Testcontainers on macOS with Colima/OrbStack — set `DOCKER_HOST` / `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` — from bootstrap.
+- System Java is 1.8 on the owner's machine — pin Java 25 via the Gradle toolchain; never rely on the system JDK — from bootstrap.
 
 ## Enforced by tooling
-<!-- List what the compiler/linter/analyzers already enforce, so review doesn't re-litigate it.
-Wire new rules into `scripts/check` whenever possible — prose is advice, tooling is law. -->
+- Java formatting: Spotless + google-java-format. Architecture: ArchUnit (`docs/architecture.md`).
+- TypeScript: `tsc --noEmit` (strict), ESLint, Prettier; SCSS: Stylelint.
+- Secrets: gitleaks. Dependencies: `pnpm audit`, OWASP Dependency-Check (High/Critical fail).
+- All wired into `scripts/check` by the walking skeleton.
