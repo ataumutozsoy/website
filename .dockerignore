@@ -3,6 +3,6 @@
 **/.astro
 apps/api
 .git
-.env
-.env.*
-!.env.example
+**/.env
+**/.env.*
+!**/.env.example
