@@ -26,6 +26,9 @@ class MissingSecretTest {
                 "--DB_PORT=1",
                 "--DB_NAME=website",
                 "--DB_USER=" + SENTINEL_USER,
+                // Explicitly blank: arguments outrank the OS environment, so a DB_PASSWORD
+                // exported in the developer's shell cannot make the test pass or fail (L-2).
+                "--DB_PASSWORD=",
                 "--server.port=0",
                 "--management.server.port=0"))
         .isInstanceOf(IllegalStateException.class)
