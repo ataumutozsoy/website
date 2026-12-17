@@ -2,7 +2,8 @@
 # Stack smoke test (spec 0001): the real stack, started and stopped inside this one step.
 #   AC-1  GET / → 200, server-rendered name, tagline, live status (API version, database up, schema)
 #   AC-11 the API publishes no port; the public entry point serves no health details
-#   AC-2  database stopped → GET / still renders, status shows database down
+#   AC-2  database stopped → GET / still renders, status shows database down; also on the API's
+#         first request after a restart (cold start, review round 2, L-1)
 #   AC-3  API stopped → GET / → 503 "temporarily unavailable", no internals
 #   AC-5  the generated database password appears in no log line of any service
 #   AC-7  down -v leaves no container, network or volume of the project
@@ -79,9 +80,26 @@ for internal in ECONNREFUSED ENOTFOUND 'api:8081' TypeError Exception; do
 done
 ok "AC-3 API stopped → 503 temporarily-unavailable page, no internals"
 
+# --- AC-2, cold start (review round 2, L-1): a freshly started API whose database dies before any
+# request reaches it. One request, no retry: it must render "database down" within the web's 2 s.
+compose up -d --wait db >/dev/null 2>&1 || fail "AC-2 cold: database did not restart"
+compose start api >/dev/null 2>&1 || fail "AC-2 cold: API did not restart"
+i=0
+until [ "$(compose logs --no-color api 2>/dev/null | grep -c 'Started WebsiteApplication')" -ge 2 ]; do
+  i=$((i + 1)); [ "$i" -le 90 ] || fail "AC-2 cold: API did not start again"
+  sleep 2
+done
+sleep 2 # let the ready-time schema read finish
+compose stop db >/dev/null 2>&1
+cold=$(curl -s -o "$tmp/body" -w '%{http_code} %{time_total}' --max-time 10 "$URL" 2>/dev/null)
+[ "${cold%% *}" = 200 ] && grep -q 'database down' "$tmp/body" \
+  || fail "AC-2 cold: first request after an API restart with the database down answered ${cold%% *}"
+ok "AC-2 cold start: first request with the database down renders database down (${cold#* } s)"
+
 # --- AC-5 (review round 1, L-1): every log line the stack wrote, all services
-compose logs --no-color >"$tmp/logs" 2>&1 || fail "AC-5 could not read the stack's logs"
-[ -s "$tmp/logs" ] || fail "AC-5 the stack wrote no logs to check"
+compose logs --no-color >"$tmp/logs" 2>"$tmp/logs.err" || fail "AC-5 could not read the stack's logs"
+grep -q 'Started WebsiteApplication' "$tmp/logs" || fail "AC-5 the API's logs are missing from what was checked"
+grep -q 'database system is ready' "$tmp/logs" || fail "AC-5 the database's logs are missing from what was checked"
 ! grep -qF "$password" "$tmp/logs" || fail "AC-5 the database password appears in the stack's logs"
 ok "AC-5 the database password appears in no service's log"
 
