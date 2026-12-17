@@ -1,9 +1,10 @@
 # Git
 
-> **Template — adjust at bootstrap.** Defaults below are safe; loosen consciously, not accidentally.
+> Adjusted at bootstrap (2026-12-17). Default branch: `main` — always releasable, no direct commits.
+> Remote: a **public** GitHub repository (CI: `.github/workflows/check.yml`).
 
 ## Branching
-- `feature/<spec-no>-<short-name>` — **no branch without a spec.** Also for CHANGE-lane mini-specs.
+- `feat/<spec-no>-<short-name>` — **no branch without a spec.** Also for CHANGE-lane mini-specs.
 - Refactors: `refactor/<spec-no>-<short-name>` (mini-spec with Changed behavior = none).
 - Fixes: `fix/<report-id>-<short-name>` (bug fixes carry a report, not a spec number);
   incidents: `incident/<date>-<short-name>`; trivial changes: `trivial/<short-name>` (see below).
@@ -25,6 +26,12 @@
   alone: `./scripts/check > check.log 2>&1 && git commit …` (then show `check.log`).
 - Commit named paths only: `git commit -- <paths>`, never `git add -A`, `git add .` or
   `commit -a`. Another session or tool may have written or staged files in the same tree.
+
+## Releases
+- Every production deploy is a SemVer tag on `main` (`v0.1.0`, …); the VPS deploys from the tag.
+  Rollback = deploy the previous tag.
+- `.env`, database dumps and backup files are gitignored; the repo is public (`docs/security.md`).
+  Draft content lives in the database, not in the repo, so a public repo does not leak drafts.
 
 ## Spec and ADR numbers
 - A new spec or ADR number comes from `./scripts/number spec|adr`, never from "the highest + 1"
@@ -52,11 +59,14 @@
 ## Trivial changes
 <!-- Set at bootstrap. Applies only to requests the change-request triage rubric
      (workflows/change-request.md) classifies as TRIVIAL: no acceptance criterion changes, no shared code. -->
-- Policy: **(1) PR + one reviewer, no spec** — default; alternatives: (2) direct commit allowed on a
+- Policy (chosen at bootstrap): **(1) PR + one reviewer, no spec.** The reviewer is the independent,
+  read-only reviewer agent. Alternatives not chosen: (2) direct commit allowed on a
   `trivial/<short-name>` branch · (3) everything goes through a mini-spec (`specs/TEMPLATE-mini.md`,
   its number from `./scripts/number spec`; no ANALYZE here: run the self-critique pass of
   `prompts/spec.md`, then `Self-critique: done`).
 - Always: one narrow commit, `scripts/check` green. A second file or a new test means re-triage.
+- Never trivial: anything touching a sensitive area (`docs/domain.md`) — login/session/CSRF,
+  migrations, security headers/CSP, the draft filter — however small. It takes the mini-spec lane.
 
 ## Pull requests
 - The gate list completed (`.github/pull_request_template.md`, or `docs/ship-checklist.md` on any

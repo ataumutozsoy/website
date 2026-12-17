@@ -1,19 +1,49 @@
 # Security
 
-> **Template — filled during bootstrap.** Baseline rules agents must honor in every plan and review.
+> Decided at bootstrap (2026-12-17). Baseline rules agents must honor in every plan and review.
 
 ## Secrets
 - Secrets never enter the repo, specs, prompts, or chat. `.env` is gitignored; provide `.env.example`.
 - Agents never print secret values, even when debugging.
+- On the VPS, secrets live in a `.env` file with mode `600`, owned by the deploy user.
+- The first admin account is created once from environment variables at startup; no password in code or repo.
+- gitleaks scans the repo in `scripts/check` (and as a pre-commit hook).
+- The repository is **public**: anything committed is published.
 
 ## Input & output
-<!-- Validation strategy at boundaries; what is escaped/encoded; what never leaks in error messages. -->
+- Every admin input is validated on the server (Bean Validation); the client-side checks are convenience only.
+- SQL only through JPA or parameterized queries; never string-concatenated SQL.
+- Rendered Markdown HTML is sanitized (allow-list) or raw HTML is disabled.
+- Errors follow `docs/conventions.md` (Problem Details; no stack traces, SQL or internals).
+- HTTP headers (Caddy + Spring): `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`,
+  `Referrer-Policy: strict-origin-when-cross-origin`, and a strict **Content-Security-Policy**:
+  scripts only from the site's own origin, nonces for inline scripts, no third-party CDN.
+- `/admin` and `/api/admin` send `X-Robots-Tag: noindex`.
 
 ## AuthN / AuthZ
-<!-- Who may call what; where authorization is enforced; default-deny statements. -->
+- One admin user. Passwords hashed with **Argon2id**.
+- Session cookie: `HttpOnly`, `Secure`, `SameSite=Strict`; idle timeout 30 min, absolute 8 h.
+- CSRF protection on for every state-changing request.
+- Login rate limit: **5 attempts per 15 minutes per IP**.
+- **Default deny:** everything under `/api/admin/**` requires an authenticated admin;
+  `/api/public/**` is read-only and returns published content only (BR-2). Authorization is
+  enforced in the API (Spring Security), never only in the web UI.
+- TOTP two-factor login: deferred (`specs/backlog.md`).
 
 ## Dependencies
-<!-- Policy for adding new dependencies: who approves, what gets checked (license, maintenance, CVEs). -->
+- A new library is added only with a reason in the spec or plan: actively maintained, license
+  MIT / Apache-2.0 / BSD / ISC (anything else needs the owner's approval).
+- Versions are pinned (pnpm lockfile, Gradle version catalog + wrapper); no CDN-loaded scripts.
+- Dependabot opens weekly update PRs. `pnpm audit` and OWASP Dependency-Check run in the full
+  profile; High/Critical findings fail the check.
+
+## Server (VPS)
+- SSH with keys only; root login and password auth disabled.
+- `ufw`: only 22, 80, 443 open; `fail2ban` on; `unattended-upgrades` for security updates.
+- PostgreSQL is reachable only on the internal Docker network.
+- Backups: nightly `pg_dump`, encrypted with **age**; the last 3 kept on the server. The owner's
+  Mac pulls them daily (`launchd` + `rsync` over SSH) and keeps 7 days. A restore is tested
+  before the first production release.
 
 ## Review lens
 Security is a mandatory dimension of every independent review (see `prompts/review.md`), not a
