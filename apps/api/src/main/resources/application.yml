@@ -8,7 +8,11 @@ spring:
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     hikari:
-      connection-timeout: 1000 # health must answer within the web's 2 s timeout (AC-2)
+      # Health must answer well within the web's 2 s timeout while the database is down (AC-2,
+      # review M-1): the db check waits at most this long; the first request also pays ~0.3 s
+      # to start the management servlet.
+      connection-timeout: 500
+      validation-timeout: 250
   jpa:
     open-in-view: false # Known trap: hidden N+1 queries otherwise
     hibernate:

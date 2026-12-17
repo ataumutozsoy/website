@@ -5,9 +5,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationInfo;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.boot.info.BuildProperties;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,15 +24,22 @@ public class AppHealthIndicator implements HealthIndicator {
   private final Flyway flyway;
 
   /**
-   * Migrations run only at startup, so the applied version cannot change while the process runs:
-   * read it once, then answer without a database round trip. That keeps the health report within
-   * the web's 2 s budget while the database is down (spec 0001, AC-2).
+   * Migrations run only at startup, so the applied version cannot change while the process runs. It
+   * is read once when the application is ready (Flyway has migrated by then); the health path then
+   * answers without a database round trip for it. That keeps the report within the web's 2 s budget
+   * while the database is down, also before the first health call (spec 0001, AC-2; review round 1,
+   * M-1). Should that first read fail, the next health call tries again.
    */
   private final AtomicReference<String> appliedSchemaVersion = new AtomicReference<>();
 
   public AppHealthIndicator(ObjectProvider<BuildProperties> buildProperties, Flyway flyway) {
     this.buildProperties = buildProperties;
     this.flyway = flyway;
+  }
+
+  @EventListener(ApplicationReadyEvent.class)
+  void readAppliedSchemaVersion() {
+    schemaVersion();
   }
 
   @Override
