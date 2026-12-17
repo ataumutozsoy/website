@@ -53,7 +53,7 @@ transactions) → `domain` (entities, rules) → `persistence` (repositories). C
   module's repositories or entities. No events/message broker in this version.
 
 ## Forbidden dependencies (make them testable)
-Enforced by ArchUnit tests in `apps/api` (and a lint rule in `apps/web` for rule 1):
+Enforced by ArchUnit tests in `apps/api` (and a Vitest test in `apps/web`, `src/no-db-driver.test.ts`, for rule 1):
 1. `apps/web` never connects to the database directly — no DB driver dependency; it reads only through the API.
 2. Controllers (`..web..`) never depend on repositories (`..persistence..`); a service is always in between.
 3. `..domain..` never depends on `..web..`, DTOs, or Spring Web types.
