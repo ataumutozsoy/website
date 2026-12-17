@@ -15,7 +15,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 public final class PostgresDatabase {
 
   /** A recognisable password: no log line of any test may contain it (spec 0001, AC-5). */
-  public static final String SENTINEL_PASSWORD = "sentinel-pw-9c41e7";
+  public static final String SENTINEL_PASSWORD =
+      "sentinel-pw-9c41e7"; // gitleaks:allow (test marker)
 
   public static final String DATABASE = "website";
 

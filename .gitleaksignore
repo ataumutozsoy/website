@@ -1,0 +1,3 @@
+# Test marker, not a secret (spec 0001, AC-5): the sentinel password no log line may contain.
+# Later commits carry an inline gitleaks:allow on that line.
+3175d53f07e142d12c87aefa7637cc20138876a7:apps/api/src/test/java/com/ataumutozsoy/website/support/PostgresDatabase.java:generic-api-key:18
