@@ -1,0 +1,19 @@
+// Design tokens — the one place for colours, type and spacing.
+$color-bg: #0b0d12;
+$color-surface: #151923;
+$color-text: #f2f4f8; // on $color-bg: contrast well above WCAG AA
+$color-muted: #a9b1c2; // on $color-bg: > 7:1
+$color-accent: #ff4d3d;
+$color-ok: #4ade80;
+$color-down: #fbbf24;
+$font-sans:
+  'Inter',
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  sans-serif;
+$space-1: 0.5rem;
+$space-2: 1rem;
+$space-4: 2rem;
+$space-8: 4rem;
+$max-width: 64rem;
