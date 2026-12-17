@@ -31,3 +31,6 @@ management:
     health:
       show-details: always
       show-components: always
+  health:
+    diskspace:
+      enabled: false # would publish absolute server paths

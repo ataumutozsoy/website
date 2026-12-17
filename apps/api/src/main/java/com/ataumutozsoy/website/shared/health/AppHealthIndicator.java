@@ -31,10 +31,10 @@ public class AppHealthIndicator implements HealthIndicator {
         Optional.ofNullable(buildProperties.getIfAvailable())
             .map(BuildProperties::getVersion)
             .orElse("unknown");
-    return Health.up()
-        .withDetail("version", version)
-        .withDetail("schemaVersion", schemaVersion().orElse(null))
-        .build();
+    Health.Builder health = Health.up().withDetail("version", version);
+    // Absent while the database is unreachable: the front end then shows "unknown".
+    schemaVersion().ifPresent(v -> health.withDetail("schemaVersion", v));
+    return health.build();
   }
 
   private Optional<String> schemaVersion() {
