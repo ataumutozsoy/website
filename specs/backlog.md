@@ -17,3 +17,5 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
 
 - **B-1** — Two-factor admin login (TOTP) — Source: bootstrap 2026-12-17 — Severity: Low
   — Recommendation: add after the admin panel ships; Argon2id + rate limit cover v1 — Deferred by: owner, 2026-12-17, not needed for v1
+- **B-3** — Move the front end to TypeScript 7 — Source: spec 0001, build step 2 (R-07, A-1) — Severity: Low
+  — Recommendation: upgrade when `@astrojs/check` and `typescript-eslint` accept TypeScript 7 (Dependabot PR) — Deferred by: Ata Umut ÖZSOY, 2026-12-17, tooling does not support TS 7 yet

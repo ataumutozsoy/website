@@ -17,7 +17,7 @@
 |---|---|---|
 | Runtime (web) | Node 24 LTS | `.nvmrc`, `engines` |
 | Package manager | pnpm 12 | `packageManager` in `package.json` |
-| Front end | Astro 7.5 (SSR, `@astrojs/node`), TypeScript 7.0 strict | `pnpm-lock.yaml` |
+| Front end | Astro 7.5 (SSR, `@astrojs/node`), TypeScript 6.0 strict (7.0 once `@astrojs/check` and `typescript-eslint` support it — B-3) | `pnpm-lock.yaml` |
 | UI libraries | GSAP + ScrollTrigger, Splide, lottie-web, Shiki, SCSS (Sass) | lockfile; bundled from npm, no CDN |
 | Font | An open-licensed grotesk (Inter or Manrope), self-hosted | decided in the walking skeleton |
 | API | Java 25 LTS, Spring Boot 4.2 (Web, Security, Data JPA, Validation), Flyway | Gradle toolchain + version catalog |
