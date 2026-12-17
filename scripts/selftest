@@ -319,8 +319,11 @@ exits 0 "residue (Windows): no MSYS ps still measures"; has "  not from check  8
 # every bootstrapped project.
 W="$TMP/ws"
 mkdir -p "$W"
+# The fixture is a pristine workspace: a project's own scripts/check.conf (its tools, its apps) is
+# left out, or every case that runs check or ci inherits the project's steps.
 ( cd "$ROOT" && git ls-files --cached --others --exclude-standard -- $INPUT ) \
   | grep -E '^(AGENTS\.md|README\.md|\.anew-version|docs/|workflows/|prompts/|scripts/|adapters/|specs/(TEMPLATE[^/]*\.md|(active|done|plans)/README\.md|plans/TEMPLATE\.md)$)' \
+  | grep -vx 'scripts/check\.conf' \
   | ( cd "$ROOT" && tar -cf - -T - ) | ( cd "$W" && tar -xf - )
 git -C "$W" init -q
 git -C "$W" config core.autocrlf false   # the fixture is throwaway: no line-ending conversion noise
