@@ -8,7 +8,7 @@ spring:
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     hikari:
-      connection-timeout: 2000
+      connection-timeout: 1000 # health must answer within the web's 2 s timeout (AC-2)
   jpa:
     open-in-view: false # Known trap: hidden N+1 queries otherwise
     hibernate:
