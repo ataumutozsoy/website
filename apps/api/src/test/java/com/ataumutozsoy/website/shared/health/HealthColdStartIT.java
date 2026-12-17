@@ -60,6 +60,8 @@ class HealthColdStartIT {
   @Test
   void firstHealthCallWithTheDatabaseDownAnswersWithinTheBudget(CapturedOutput output)
       throws Exception {
+    assertThat(get("/actuator").statusCode()).isEqualTo(200);
+
     admin("ALTER DATABASE " + DATABASE + " ALLOW_CONNECTIONS false");
     admin(
         "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '"
@@ -67,15 +69,7 @@ class HealthColdStartIT {
             + "'");
 
     long started = System.nanoTime();
-    HttpResponse<String> health;
-    try (HttpClient client = HttpClient.newHttpClient()) {
-      health =
-          client.send(
-              HttpRequest.newBuilder(
-                      URI.create("http://localhost:" + managementPort + "/actuator/health"))
-                  .build(),
-              HttpResponse.BodyHandlers.ofString());
-    }
+    HttpResponse<String> health = get("/actuator/health");
     Duration took = Duration.ofNanos(System.nanoTime() - started);
 
     assertThat(health.statusCode()).isEqualTo(503);
@@ -84,5 +78,13 @@ class HealthColdStartIT {
     assertThat(report.at("/components/app/details/schemaVersion").asString()).isEqualTo("1");
     assertThat(took).isLessThan(BUDGET);
     assertThat(output.getAll()).doesNotContain(SENTINEL_PASSWORD);
+  }
+
+  private HttpResponse<String> get(String path) throws Exception {
+    try (HttpClient client = HttpClient.newHttpClient()) {
+      return client.send(
+          HttpRequest.newBuilder(URI.create("http://localhost:" + managementPort + path)).build(),
+          HttpResponse.BodyHandlers.ofString());
+    }
   }
 }
