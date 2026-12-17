@@ -1,0 +1,9 @@
+# gitleaks configuration — default rules, plus narrowly allow-listed non-secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders in the env template; the API's internal health URL (not a credential)"
+paths = ['''^\.env\.example$''']
+regexTarget = "line"
+regexes = ['''http://api:8081/actuator/health''']
