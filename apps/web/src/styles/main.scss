@@ -53,3 +53,27 @@ body {
 .hero__accent {
   color: $color-accent;
 }
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1 $space-2;
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.status__item {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: $color-surface;
+}
+
+.status__item--up {
+  color: $color-ok;
+}
+
+.status__item--down {
+  color: $color-down;
+}
