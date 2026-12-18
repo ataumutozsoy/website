@@ -58,7 +58,7 @@ ships, that rule's level is review.
 ## (b) Accessibility — WCAG 2.2 Level AA
 - **UX-9** — The target is WCAG 2.2 Level AA on every page of the public site and the admin panel; a known gap is a finding, never a silent exception. — Level: review (tooling: spec 0003)
 - **UX-10** — Every interactive element is reachable and operable with the keyboard alone, in a logical order, with no keyboard trap. — Level: review
-- **UX-11** — Keyboard focus is always visible and is never hidden behind sticky headers or overlays (WCAG 2.4.7, 2.4.11). — Level: review
+- **UX-11** — Keyboard focus is always visible and is never entirely hidden by sticky headers or overlays (WCAG 2.4.7, 2.4.11). — Level: review
 - **UX-12** — QA walks each UI flow keyboard-only (Tab, Shift+Tab, Enter, Space, Escape) and records it in the evidence table. — Level: review
 - **UX-13** — Content reflows without loss or two-way scrolling at 320 CSS px width, and text zoomed to 200 % stays readable and usable (WCAG 1.4.10, 1.4.4); QA checks both. — Level: review
 - **UX-14** — Text contrast is at least 4.5:1 (3:1 for large text) against its actual background, including over images. — Level: review (tooling: spec 0003)
@@ -66,7 +66,7 @@ ships, that rule's level is review.
 - **UX-16** — Colour is never the only carrier of meaning: state, errors and links also differ in text, shape or underline (colour-blind safe). — Level: review
 - **UX-17** — Every meaningful image has a text alternative that says what it shows or does; decorative images have empty alt text. — Level: review (tooling: spec 0003)
 - **UX-18** — Every control has an accessible name that matches its visible label. — Level: review (tooling: spec 0003)
-- **UX-19** — Pointer targets are at least 24 × 24 CSS px or have that much spacing (WCAG 2.5.8). — Level: review
+- **UX-19** — Pointer targets are at least 24 × 24 CSS px or have that much spacing, except links inside running text and targets with an equivalent control that meets the size (WCAG 2.5.8). — Level: review
 - **UX-20** — Pages use semantic HTML: one `h1`, headings in order, landmarks (`header`, `nav`, `main`, `footer`), lists as lists, buttons as buttons and links as links. — Level: review (tooling: spec 0003)
 - **UX-21** — ARIA is used only where native HTML cannot express the role or state, and never contradicts it. — Level: review
 - **UX-22** — Every page declares its language (`lang="en"`); a passage in another language declares its own. — Level: review (tooling: spec 0003)
@@ -121,7 +121,7 @@ A broken rule is a review finding citing its `UX-<n>`, with this severity:
 | Severity | When |
 |---|---|
 | Critical | A broken rule blocks a core journey for a group of users (keyboard or screen-reader users cannot read a post or the admin cannot publish), or a dark pattern (UX-48) or tracking without a spec (UX-50) ships. |
-| High | A WCAG 2.2 AA failure on a page or state (area b, UX-35, UX-36), a missing state that the spec lists (UX-30), or lost input (UX-47). |
+| High | A WCAG 2.2 AA failure on a page or state (area b, UX-36), a reduced-motion failure (UX-35, a project rule: `docs/conventions.md`, Known traps), a missing state that the spec lists (UX-30), or lost input (UX-47). |
 | Medium | A broken rule that makes a task harder but not impossible: confusing error text, inconsistent control, a missing no-JS fallback (UX-33, UX-37). |
 | Low | A paper cut: a small, cheap, real defect — misaligned spacing, an off-token value, a weak link label — that blocks nobody. |
 | Info | A suggestion that no rule requires. |

@@ -62,7 +62,9 @@ the ANEW core beyond a pointer.
   apart. One document with pointers keeps a single source.
 - **No hooks, only the document.** Rejected: reviewers and QA would have to remember to read it,
   which is the gap this decision closes.
-- **WCAG 2.1 AA or 2.2 AAA.** 2.1 lacks focus-appearance and target-size criteria; AAA (7:1
+- **WCAG 2.1 AA or 2.2 AAA.** 2.1 AA lacks 2.2's AA additions (2.4.11 focus not obscured, 2.5.7
+  dragging movements, 2.5.8 target size, 3.3.8 accessible authentication — the last matters for
+  the `/admin` login); AAA (7:1
   contrast) is impractical for a personal site.
 
 ## Revisit triggers
