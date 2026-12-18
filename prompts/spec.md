@@ -11,6 +11,8 @@ Acceptance criteria: each line independently testable; cover the happy path, bou
 empty states, invalid inputs, and authorization. Constraints include explicit OUT OF SCOPE
 items, and `Sensitive area: <name>` when the work touches one (docs/domain.md).
 User experience: fill flow, states, design link and accessibility, or "none — no user interface".
+UI work follows docs/design.md: accessibility at its WCAG target, and the JavaScript-unavailable
+and reduced-motion states where they apply; work with no user interface skips it.
 Every listed state gets a criterion. Never invent visuals. Ask for a link to a fixed version of
 the design (or a dated export), so verification compares against what was approved; a design
 that changes later is a spec change (R-08).

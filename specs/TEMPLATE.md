@@ -33,7 +33,9 @@ what is deliberately NOT being done. Decisions from clarifying questions are fol
      - Design reference: a link to the design (file / frame / version), never a copy in the repo
        (docs/testing.md, Evidence policy). No design → "none — the flow above is the design".
      - Accessibility: keyboard path, labels, contrast expectations.
-     Every state listed here gets an acceptance criterion below. -->
+     Every state listed here gets an acceptance criterion below.
+     UI work follows docs/design.md: accessibility at its WCAG 2.2 AA target, and the
+     JavaScript-unavailable and reduced-motion states where they apply; no UI → skip it. -->
 
 ## Constraints & out of scope
 <!-- Hard limits (performance targets, compliance) and conscious V1 exclusions. -->
