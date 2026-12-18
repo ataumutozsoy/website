@@ -1,6 +1,6 @@
 # Spec 0005 — Style attributes: colour-carrying image and filter properties
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0005-plan.md`
 - Self-critique: done
@@ -53,19 +53,19 @@ they see is `scripts/check` (step `web-lint`) output.
 - **Split:** not needed; one capability (the lint), 6 criteria.
 
 ## Acceptance criteria
-- [ ] AC-1 — A `style` attribute that sets any R-1 property makes `web-lint` fail. Each named property, one longhand of each family (`border-image-width`, `mask-size`) and one `-webkit-` spelling (`-webkit-mask-image` / `WebkitMaskImage`) are shown, as an object with a camelCase key, as an object with a kebab-case key and as a string value.
-- [ ] AC-2 — An R-1 property with a value that holds no colour, such as `filter: blur(2px)` or `background-image: url(/a.png)`, makes `web-lint` fail too.
-- [ ] AC-3 — A `style` attribute that sets only `display`, `opacity` or `border-radius` passes `web-lint`.
-- [ ] AC-4 — Every refusal in AC-1 and AC-2 names UX-24 and `docs/design.md`, the file and the line.
-- [ ] AC-5 — The existing `.astro` and `.scss` files pass `web-lint` with no change to them.
-- [ ] AC-6 — UX-24 in `docs/design.md` names image and filter properties among what `style` attributes may not set, and B-11 is gone from `specs/backlog.md`.
+- [x] AC-1 — A `style` attribute that sets any R-1 property makes `web-lint` fail. Each named property, one longhand of each family (`border-image-width`, `mask-size`) and one `-webkit-` spelling (`-webkit-mask-image` / `WebkitMaskImage`) are shown, as an object with a camelCase key, as an object with a kebab-case key and as a string value.
+- [x] AC-2 — An R-1 property with a value that holds no colour, such as `filter: blur(2px)` or `background-image: url(/a.png)`, makes `web-lint` fail too.
+- [x] AC-3 — A `style` attribute that sets only `display`, `opacity` or `border-radius` passes `web-lint`.
+- [x] AC-4 — Every refusal in AC-1 and AC-2 names UX-24 and `docs/design.md`, the file and the line.
+- [x] AC-5 — The existing `.astro` and `.scss` files pass `web-lint` with no change to them.
+- [x] AC-6 — UX-24 in `docs/design.md` names image and filter properties among what `style` attributes may not set, and B-11 is gone from `specs/backlog.md`.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
