@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "node ./dist/server/entry.mjs",
     "check": "astro check",
-    "lint": "eslint . && prettier --check . && stylelint \"src/**/*.scss\"",
+    "lint": "eslint . && prettier --check . && stylelint \"src/**/*.{scss,astro}\"",
     "format": "prettier --write .",
     "test": "vitest run"
   },
@@ -24,6 +24,8 @@
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "jsdom": "31.3.0",
+    "postcss-html": "2.0.1",
+    "postcss-scss": "4.0.9",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "sass": "1.109.0",

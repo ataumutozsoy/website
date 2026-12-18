@@ -17,6 +17,25 @@ async function lint(code: string, file = 'main.scss'): Promise<string[]> {
 
 const ux24 = (warnings: string[]) => warnings.filter((w) => w.includes('UX-24'));
 
+// A refusal must name UX-24 and the guide, and point at a file and a line (spec 0004, AC-6).
+async function refusals(code: string, file: string): Promise<string[]> {
+  const { results } = await stylelint.lint({
+    code,
+    codeFilename: `${stylesDir}${file}`,
+    configFile,
+  });
+  return results.flatMap((r) =>
+    r.warnings
+      .filter((w) => w.text.includes('UX-24'))
+      .map((w) => {
+        expect(w.text).toContain('docs/design.md');
+        expect(r.source).toContain(file);
+        expect(w.line).toBeGreaterThan(0);
+        return `${file}:${w.line} ${w.text}`;
+      }),
+  );
+}
+
 describe('raw values outside the token file are refused, citing UX-24 (spec 0003, AC-6)', () => {
   it.each([
     ['a hex colour', '.a {\n  color: #fff;\n}\n'],
@@ -53,5 +72,92 @@ describe('tokens, keywords and the token file stay green (spec 0003, AC-6)', () 
 
   it('allows raw values in _tokens.scss', async () => {
     expect(ux24(await lint('$color-x: #fff;\n$space-x: 4px;\n', '_tokens.scss'))).toEqual([]);
+  });
+});
+
+describe('raw values in .astro style blocks are refused (spec 0004, AC-1, AC-6)', () => {
+  it.each([
+    ['a scoped hex colour', '<style>\n  .a {\n    color: #fff;\n  }\n</style>\n'],
+    ['a scoped raw font family', '<style>\n  .a {\n    font-family: Arial;\n  }\n</style>\n'],
+    ['scoped raw padding', '<style>\n  .a {\n    padding: 4px;\n  }\n</style>\n'],
+    ['a global hex colour', '<style is:global>\n  .a {\n    color: #fff;\n  }\n</style>\n'],
+    [
+      'a global raw font family',
+      '<style is:global>\n  .a {\n    font-family: Arial;\n  }\n</style>\n',
+    ],
+    ['global raw padding', '<style is:global>\n  .a {\n    padding: 4px;\n  }\n</style>\n'],
+    [
+      'raw padding in an SCSS block',
+      '<style lang="scss">\n  .a {\n    padding: 4px;\n  }\n</style>\n',
+    ],
+  ])('%s', async (_name, code) => {
+    expect(await refusals(`<div class="a"></div>\n${code}`, 'Component.astro')).not.toEqual([]);
+  });
+});
+
+describe('token-only .astro style blocks pass (spec 0004, AC-2)', () => {
+  it('an SCSS block that uses tokens', async () => {
+    const code =
+      '<div class="a"></div>\n<style lang="scss">\n  @use \'../styles/tokens\' as *;\n\n' +
+      '  .a {\n    padding: $space-1;\n    color: $color-text;\n  }\n</style>\n';
+    expect(await lint(code, 'Component.astro')).toEqual([]);
+  });
+});
+
+describe('a plain style attribute passes stylelint (spec 0004, AC-3, M-3)', () => {
+  it('style="display: block"', async () => {
+    expect(await lint('<div style="display: block"></div>\n', 'Component.astro')).toEqual([]);
+  });
+});
+
+describe('local variables outside the token file (spec 0004, AC-4, AC-6)', () => {
+  it.each([
+    ['a raw colour', '$c: #fff;\n'],
+    ['a raw font family', "$f: 'Arial';\n"],
+    ['a raw length', '$g: 3px;\n'],
+    ['a raw percentage', '$g: 50%;\n'],
+  ])('refuses %s', async (_name, code) => {
+    expect(await refusals(code, 'main.scss')).not.toEqual([]);
+  });
+
+  it.each([
+    ['token arithmetic', '$g: $space-2 * 2;\n'],
+    ['math.div of tokens', '$g: math.div($space-2, 2);\n'],
+  ])('allows %s', async (_name, code) => {
+    expect(ux24(await lint(code))).toEqual([]);
+  });
+});
+
+const colourFunctions: [string, string][] = [
+  ['color.adjust', '.a {\n  color: color.adjust($color-accent, $lightness: 10%);\n}\n'],
+  ['color.mix', '.a {\n  color: color.mix($color-accent, $color-bg);\n}\n'],
+  ['color.scale', '.a {\n  color: color.scale($color-accent, $lightness: 10%);\n}\n'],
+  ['lighten', '.a {\n  color: lighten($color-accent, 10%);\n}\n'],
+  ['rgba of a token', '.a {\n  color: rgba($color-accent, 0.5);\n}\n'],
+  ['color-mix()', '.a {\n  color: color-mix(in srgb, $color-accent, $color-bg);\n}\n'],
+  ['an underscore spelling (fade_out)', '.a {\n  color: fade_out($color-accent, 0.1);\n}\n'],
+  ['an underscore spelling (adjust_hue)', '.a {\n  color: adjust_hue($color-accent, 10deg);\n}\n'],
+  [
+    'an underscore module member (color.to_space)',
+    '.a {\n  color: color.to_space($color-accent, hsl);\n}\n',
+  ],
+  ['color.hwb', '.a {\n  color: color.hwb(10, 20%, 30%);\n}\n'],
+  ['relative colour syntax', '.a {\n  color: rgb(from $color-accent r g b / 50%);\n}\n'],
+];
+
+describe('colour functions outside the token file are refused (spec 0004, AC-5, AC-6)', () => {
+  it.each(colourFunctions)('%s', async (_name, code) => {
+    expect(await refusals(code, 'main.scss')).not.toEqual([]);
+  });
+});
+
+describe('colour functions inside the token file raise no UX-24 warning (spec 0004, AC-5)', () => {
+  it.each(colourFunctions)('%s', async (_name, code) => {
+    expect(ux24(await lint(code, '_tokens.scss'))).toEqual([]);
+  });
+
+  it('keeps native transforms and filters green', async () => {
+    const code = '.a {\n  transform: scale(1.1);\n  filter: invert(1) grayscale(1);\n}\n';
+    expect(await lint(code)).toEqual([]);
   });
 });
