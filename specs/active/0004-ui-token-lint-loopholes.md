@@ -3,7 +3,7 @@
 - Status: Draft
 - Mode: lite
 - Plan: `specs/plans/0004-plan.md`
-- Self-critique: pending
+- Self-critique: done
 
 ## Intent
 Spec 0003 made `scripts/check` refuse raw colours, font families and spacing values in `.scss` files
