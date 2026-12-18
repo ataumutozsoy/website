@@ -44,6 +44,11 @@ export async function scanHtml(html: string, label: string): Promise<ScanResult>
   const dom = new JSDOM(html, { runScripts: 'outside-only' });
   try {
     const win = dom.window as unknown as Window & { axe: typeof axe; eval(src: string): void };
+    // jsdom has no layout, so it lacks elementFromPoint; page-level axe rules (page-has-heading-one,
+    // landmark-one-main) call it and would error into `incomplete` instead of running
+    // (docs/conventions.md, Known traps). With no layout, nothing is "at" any point.
+    win.document.elementFromPoint = () => null;
+    win.document.elementsFromPoint = () => [];
     win.eval(axe.source);
     const rules: Record<string, { enabled: boolean }> = {};
     for (const id of EXTRA_RULES) rules[id] = { enabled: true };
@@ -53,8 +58,12 @@ export async function scanHtml(html: string, label: string): Promise<ScanResult>
       rules,
       resultTypes: ['violations', 'incomplete'],
     });
+    // A rule that crashed never ran: report it as a failure, never as information.
+    const crashed = results.incomplete
+      .filter((r) => (r as axe.Result & { error?: unknown }).error !== undefined)
+      .map((r) => `${label} · ${r.id} · axe error: the rule did not run`);
     return {
-      violations: lines(label, results.violations),
+      violations: [...lines(label, results.violations), ...crashed],
       incomplete: lines(label, results.incomplete),
     };
   } finally {
@@ -62,12 +71,15 @@ export async function scanHtml(html: string, label: string): Promise<ScanResult>
   }
 }
 
+/** File types Astro routes as pages (astro/dist/core/constants.js); endpoints (.ts/.js) are not pages. */
+export const PAGE_EXTENSION = /\.(astro|md|mdx|markdown|mdown|mkdn|mkd|mdwn|html)$/;
+
 /** Routed pages under src/pages that are not in the scan registry (spec 0003, Requirement 2). */
 export function unscannedPages(pagePaths: string[], registered: string[]): string[] {
   const known = new Set(registered);
   return pagePaths
     .map((p) => p.replace(/^.*?\/pages\//, ''))
     .filter((p) => !p.split('/').some((segment) => segment.startsWith('_')))
-    .map((p) => p.replace(/\.(astro|md|mdx|html)$/, ''))
+    .map((p) => p.replace(PAGE_EXTENSION, ''))
     .filter((route) => !known.has(route));
 }

@@ -61,6 +61,7 @@ Exact versions are fixed in the walking skeleton; upgrades go through Dependabot
 - Markdown → HTML XSS — sanitize rendered HTML (or disable raw HTML); admin input is untrusted too — from bootstrap.
 - Testcontainers on macOS with Colima/OrbStack — set `DOCKER_HOST` / `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` — from bootstrap.
 - Spring test contexts are cached by configuration — a test that needs a cold context must have a unique context key (e.g. a marker property); `@DirtiesContext(AFTER_CLASS)` alone does not stop it reusing another class's context — from spec 0001, review round 2.
+- axe-core in jsdom — page-level rules (`page-has-heading-one`, `landmark-one-main`) call `document.elementFromPoint`, which jsdom lacks; without a stub they error into `incomplete` and never fail. Stub it, and fail the scan on an errored result — from spec 0003, review round 1.
 - System Java is 1.8 on the owner's machine — pin Java 25 via the Gradle toolchain; never rely on the system JDK — from bootstrap.
 
 ## Enforced by tooling

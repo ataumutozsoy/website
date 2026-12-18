@@ -8,7 +8,9 @@ const THRESHOLD: Record<PairKind, number> = { text: 4.5, 'large-text': 3, 'non-t
 /** `$color-*: #hex;` declarations from the token file. */
 export function readColorTokens(scss: string): Record<string, string> {
   const tokens: Record<string, string> = {};
-  for (const m of scss.matchAll(/^\$(color-[a-z0-9-]+):\s*(#[0-9a-fA-F]{3,6})\s*;/gm)) {
+  for (const m of scss.matchAll(
+    /^\$(color-[a-z0-9-]+):\s*(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))\s*;/gm,
+  )) {
     const [, name, value] = m;
     if (name && value) tokens[name] = value;
   }
@@ -37,6 +39,7 @@ export function contrastFailures(pairs: ContrastPair[], tokens: Record<string, s
     const bg = tokens[p.bg];
     if (!fg || !bg) return [`${p.fg} on ${p.bg}: token not found in _tokens.scss`];
     const ratio = contrastRatio(fg, bg);
+    if (!Number.isFinite(ratio)) return [`${p.fg} on ${p.bg}: ratio could not be computed (UX-14)`];
     const min = THRESHOLD[p.kind];
     return ratio < min
       ? [`${p.fg} on ${p.bg} (${p.kind}, ${p.use}): ${ratio.toFixed(2)}:1 < ${min}:1 (UX-14)`]
@@ -69,6 +72,16 @@ describe('the contrast check (spec 0003, AC-5)', () => {
     expect(failures[0]).toMatch(
       /^color-muted on color-surface \(text, status items\): \d+\.\d\d:1 < 4\.5:1 \(UX-14\)$/,
     );
+  });
+
+  it('fails a pairing whose colour cannot be measured, never passes it', () => {
+    const t = { 'color-a': '#abcd', 'color-b': '#ffffff' };
+    expect(contrastFailures([{ fg: 'color-a', bg: 'color-b', kind: 'text', use: 'x' }], t)).toEqual(
+      ['color-a on color-b: ratio could not be computed (UX-14)'],
+    );
+    expect(readColorTokens('$color-a: #abcd;\n$color-b: #abcdef;\n')).toEqual({
+      'color-b': '#abcdef',
+    });
   });
 
   it('applies 3:1 to large text and non-text', () => {

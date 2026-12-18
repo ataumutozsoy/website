@@ -25,7 +25,11 @@ describe('no page escapes the scan (spec 0003, AC-3)', () => {
   it('every routed page under src/pages is in the scan registry', () => {
     // Endpoints (.ts/.js) return no HTML document, so they are not pages and are not globbed.
     const pages = Object.keys(
-      import.meta.glob(['../pages/**/*.{astro,md,mdx,html}', '!**/_*', '!**/_*/**']),
+      import.meta.glob([
+        '../pages/**/*.{astro,md,mdx,markdown,mdown,mkdn,mkd,mdwn,html}',
+        '!**/_*',
+        '!**/_*/**',
+      ]),
     );
     const missing = unscannedPages(
       pages,
@@ -39,10 +43,11 @@ describe('no page escapes the scan (spec 0003, AC-3)', () => {
       '../pages/index.astro',
       '../pages/about.astro',
       '../pages/blog/first-post.md',
+      '../pages/notes/old.markdown',
       '../pages/_partial.astro',
       '../pages/_parts/x.astro',
     ];
-    expect(unscannedPages(pages, ['index'])).toEqual(['about', 'blog/first-post']);
+    expect(unscannedPages(pages, ['index'])).toEqual(['about', 'blog/first-post', 'notes/old']);
   });
 });
 
@@ -58,6 +63,26 @@ describe('the scan reports what it finds (spec 0003, AC-2)', () => {
   it('names the rule and element for a page without a language', async () => {
     const { violations } = await scanHtml(page('<p>x</p>', ''), 'fixture · no lang');
     expect(violations).toContain('fixture · no lang · html-has-lang · html');
+  });
+
+  it('fails a page without an h1 (UX-20)', async () => {
+    const html =
+      '<!doctype html><html lang="en"><head><title>t</title></head><body><main><p>x</p></main></body></html>';
+    const { violations } = await scanHtml(html, 'fixture · no h1');
+    expect(violations).toContain('fixture · no h1 · page-has-heading-one · html');
+  });
+
+  it('fails a page without a main landmark (UX-20)', async () => {
+    const html =
+      '<!doctype html><html lang="en"><head><title>t</title></head><body><h1>t</h1><p>x</p></body></html>';
+    const { violations } = await scanHtml(html, 'fixture · no main');
+    expect(violations).toContain('fixture · no main · landmark-one-main · html');
+  });
+
+  it('runs every rule: nothing is left incomplete by an axe error', async () => {
+    const { violations, incomplete } = await scanHtml(page('<p>x</p>'), 'fixture · clean');
+    expect(violations.filter((v) => v.includes('axe error'))).toEqual([]);
+    expect(incomplete).toEqual([]);
   });
 
   it('passes a clean fixture', async () => {
