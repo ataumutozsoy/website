@@ -1,0 +1,7 @@
+packages:
+  - apps/web
+
+# Install scripts are denied unless listed true here (supply-chain hygiene).
+# @parcel/watcher: native file watcher for dev mode only — not needed for builds or check.
+allowBuilds:
+  '@parcel/watcher': false

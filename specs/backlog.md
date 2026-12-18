@@ -17,3 +17,15 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
 
 - **B-1** — Two-factor admin login (TOTP) — Source: bootstrap 2026-12-17 — Severity: Low
   — Recommendation: add after the admin panel ships; Argon2id + rate limit cover v1 — Deferred by: owner, 2026-12-17, not needed for v1
+- **B-3** — Move the front end to TypeScript 7 — Source: spec 0001, build step 2 (R-07, A-1) — Severity: Low
+  — Recommendation: upgrade when `@astrojs/check` and `typescript-eslint` accept TypeScript 7 (Dependabot PR) — Deferred by: Ata Umut ÖZSOY, 2026-12-17, tooling does not support TS 7 yet
+- **B-2** — OWASP Dependency-Check for the API (`dependencyCheckAnalyze`, High/Critical fail) — Source: spec 0001 clarify Q4 — Severity: Medium
+  — Recommendation: add with an NVD API key as a CI secret and a cached NVD database; until then Dependabot alerts cover the API — Deferred by: Ata Umut ÖZSOY, 2026-12-17, first NVD download takes minutes and needs an API key
+- **B-4** — Measure the residue test on Linux (CI) — Source: spec 0001, build step 8 — Severity: Low
+  — Recommendation: on macOS `scripts/residue` counts launchd-started system services as survivors (upstream #30); run both profiles in a Linux CI job, or adopt the upstream fix — Deferred by: Ata Umut ÖZSOY, 2026-12-17, no check-started survivor found on macOS
+- **B-5** — `stack-smoke` and the documented local stack both bind host port 4321, so check goes red while the local stack runs — Source: spec 0001, review round 1 (L-4, `infra/docker-compose.yml:40`) — Severity: Low
+  — Recommendation: `'127.0.0.1:${WEB_PORT:-4321}:4321'` and a separate fixed port in `infra/smoke.sh` — Deferred by: Ata Umut ÖZSOY, 2026-12-17, no criterion affected; CI unaffected
+- **B-6** — Supply-chain pinning and container hardening for production — Source: spec 0001, review round 1 (I-1, I-2) — Severity: Info
+  — Recommendation: in the deploy spec, pin base images by digest and GitHub Actions by SHA, add `gradle/actions/wrapper-validation`, and set `cap_drop: [ALL]`, `no-new-privileges`, `read_only` and resource limits on the compose services — Deferred by: Ata Umut ÖZSOY, 2026-12-17, production deploy is out of scope of spec 0001
+- **B-7** — Pool-wide Hikari timeouts are tuned for the health check (`connection-timeout: 500`, `validation-timeout: 250`) — Source: spec 0001, review round 2 (L-2, `apps/api/src/main/resources/application.yml`) — Severity: Low
+  — Recommendation: in the first spec with real database load (admin panel, blog) or the deploy spec, bound the db health check by itself (own timeout or a small separate DataSource) and restore normal pool timeouts — Deferred by: Ata Umut ÖZSOY, 2026-12-18, no effect on spec 0001's behavior

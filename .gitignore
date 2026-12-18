@@ -19,3 +19,11 @@ Thumbs.db
 extensions/vscode/node_modules/
 extensions/vscode/out/
 extensions/vscode/*.vsix
+
+# Build outputs and dependencies (apps/web, apps/api)
+node_modules/
+apps/web/dist/
+apps/web/.astro/
+apps/api/build/
+apps/api/.gradle/
+.gradle/

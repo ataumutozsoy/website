@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.astro
+apps/api
+.git
+**/.env
+**/.env.*
+!**/.env.example

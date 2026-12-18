@@ -44,13 +44,16 @@ transactions) → `domain` (entities, rules) → `persistence` (repositories). C
 - web ↔ api: synchronous HTTP/JSON on the internal Docker network. Public pages call
   `/api/public/**`; admin pages forward the admin's session cookie and CSRF token to `/api/admin/**`.
 - `/api/public/**`: read-only, unauthenticated, returns **published content only**.
+- Health: Spring Boot Actuator on a separate **management port (8081)** that the stack never
+  publishes; the web reads `http://api:8081/actuator/health` on the server. Only the web publishes
+  a port (spec 0001, AC-11). Production routing of `/api/*` through Caddy targets port 8080 only.
 - `/api/admin/**`: requires an authenticated admin session and a valid CSRF token for every
   state-changing request.
 - Inside the API, modules talk through public application services, never through another
   module's repositories or entities. No events/message broker in this version.
 
 ## Forbidden dependencies (make them testable)
-Enforced by ArchUnit tests in `apps/api` (and a lint rule in `apps/web` for rule 1):
+Enforced by ArchUnit tests in `apps/api` (and a Vitest test in `apps/web`, `src/no-db-driver.test.ts`, for rule 1):
 1. `apps/web` never connects to the database directly — no DB driver dependency; it reads only through the API.
 2. Controllers (`..web..`) never depend on repositories (`..persistence..`); a service is always in between.
 3. `..domain..` never depends on `..web..`, DTOs, or Spring Web types.

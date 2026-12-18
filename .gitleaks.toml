@@ -1,0 +1,10 @@
+# gitleaks configuration — default rules, plus one narrowly allow-listed non-secret.
+# .env.example is scanned like any file (review round 1, M-2): its placeholders pass the default
+# rules; a real value pasted there must be caught.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The API's internal health URL (not a credential)"
+regexTarget = "line"
+regexes = ['''http://api:8081/actuator/health''']

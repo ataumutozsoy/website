@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StatusLine from '../components/StatusLine.astro';
+import Unavailable from '../components/Unavailable.astro';
+import { getSiteStatus } from '../lib/api-status';
+
+const status = await getSiteStatus();
+if (status.kind === 'unavailable') {
+  Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '60');
+}
+---
+
+<BaseLayout title="Ata Umut Özsoy">
+  {status.kind === 'ok' ? (
+    <section class="hero">
+      <h1 class="hero__title">
+        Ata Umut Özsoy<span class="hero__accent">.</span>
+      </h1>
+      <p class="hero__tagline">Software engineer · Portfolio and blog coming soon.</p>
+      <StatusLine
+        apiVersion={status.apiVersion}
+        database={status.database}
+        schemaVersion={status.schemaVersion}
+      />
+    </section>
+  ) : (
+    <Unavailable />
+  )}
+</BaseLayout>

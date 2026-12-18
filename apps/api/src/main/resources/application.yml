@@ -1,0 +1,40 @@
+# Secrets come only from the environment (docs/security.md); a missing one stops startup,
+# naming the variable (spec 0001, AC-5). See .env.example for the list.
+spring:
+  application:
+    name: website-api
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      # Health must answer well within the web's 2 s timeout while the database is down (AC-2,
+      # review M-1): the db check waits at most this long; the first request also pays ~0.3 s
+      # to start the management servlet.
+      connection-timeout: 500
+      validation-timeout: 250
+  jpa:
+    open-in-view: false # Known trap: hidden N+1 queries otherwise
+    hibernate:
+      ddl-auto: validate # Flyway alone owns the schema
+  flyway:
+    validate-on-migrate: true
+
+server:
+  port: 8080
+
+# Actuator lives on its own port that the stack never publishes (spec 0001, AC-11).
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+  health:
+    diskspace:
+      enabled: false # would publish absolute server paths

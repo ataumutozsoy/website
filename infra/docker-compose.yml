@@ -1,0 +1,45 @@
+# Local stack (spec 0001). Start:  docker compose -f infra/docker-compose.yml --env-file .env up -d --build --wait
+#                          Stop:   docker compose -f infra/docker-compose.yml --env-file .env down -v --remove-orphans
+# Only the web publishes a port; the API and the database stay on the internal network (AC-11).
+name: website
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:?DB_NAME is required (.env)}
+      POSTGRES_USER: ${DB_USER:?DB_USER is required (.env)}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required (.env)}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ../apps/api
+    environment:
+      DB_HOST: db
+      DB_PORT: '5432'
+      DB_NAME: ${DB_NAME:?DB_NAME is required (.env)}
+      DB_USER: ${DB_USER:?DB_USER is required (.env)}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required (.env)}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    environment:
+      API_HEALTH_URL: http://api:8081/actuator/health
+    ports:
+      - '127.0.0.1:4321:4321'
+    depends_on:
+      - api
+
+volumes:
+  db-data:

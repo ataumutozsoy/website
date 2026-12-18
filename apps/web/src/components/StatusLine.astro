@@ -1,0 +1,16 @@
+---
+// Temporary walking-skeleton element (spec 0001): removed by the first real home page spec.
+interface Props {
+  apiVersion: string;
+  database: 'up' | 'down';
+  schemaVersion: string | null;
+}
+
+const { apiVersion, database, schemaVersion } = Astro.props;
+---
+
+<p class="status" data-testid="status-line">
+  <span class="status__item">API {apiVersion}</span>
+  <span class={`status__item status__item--${database}`}>database {database}</span>
+  <span class="status__item">schema {schemaVersion ?? 'unknown'}</span>
+</p>

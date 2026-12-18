@@ -17,7 +17,7 @@
 |---|---|---|
 | Runtime (web) | Node 24 LTS | `.nvmrc`, `engines` |
 | Package manager | pnpm 12 | `packageManager` in `package.json` |
-| Front end | Astro 7.5 (SSR, `@astrojs/node`), TypeScript 7.0 strict | `pnpm-lock.yaml` |
+| Front end | Astro 7.5 (SSR, `@astrojs/node`), TypeScript 6.0 strict (7.0 once `@astrojs/check` and `typescript-eslint` support it — B-3) | `pnpm-lock.yaml` |
 | UI libraries | GSAP + ScrollTrigger, Splide, lottie-web, Shiki, SCSS (Sass) | lockfile; bundled from npm, no CDN |
 | Font | An open-licensed grotesk (Inter or Manrope), self-hosted | decided in the walking skeleton |
 | API | Java 25 LTS, Spring Boot 4.2 (Web, Security, Data JPA, Validation), Flyway | Gradle toolchain + version catalog |
@@ -60,6 +60,7 @@ Exact versions are fixed in the walking skeleton; upgrades go through Dependabot
 - CSRF with SSR — Astro server-side calls to `/api/admin/**` must forward the session cookie and CSRF token, or they get `403` — from bootstrap.
 - Markdown → HTML XSS — sanitize rendered HTML (or disable raw HTML); admin input is untrusted too — from bootstrap.
 - Testcontainers on macOS with Colima/OrbStack — set `DOCKER_HOST` / `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` — from bootstrap.
+- Spring test contexts are cached by configuration — a test that needs a cold context must have a unique context key (e.g. a marker property); `@DirtiesContext(AFTER_CLASS)` alone does not stop it reusing another class's context — from spec 0001, review round 2.
 - System Java is 1.8 on the owner's machine — pin Java 25 via the Gradle toolchain; never rely on the system JDK — from bootstrap.
 
 ## Enforced by tooling

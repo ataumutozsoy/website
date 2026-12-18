@@ -22,10 +22,28 @@ jobs:
 
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      # The bootstrap workflow may add toolchain setup steps here (e.g. setup-java, setup-node)
-      # to match the commands it writes into scripts/check.conf.
+        with:
+          fetch-depth: 0   # the secrets step scans the full history (gitleaks git)
+      # Toolchain for scripts/check.conf (spec 0001): Java 25, Node 24 + pnpm, gitleaks; Docker is on the runner.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: pnpm (version from package.json packageManager)
+        run: corepack enable
+      - name: gitleaks 8.30.1 (checksum-verified)
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks.tgz" | sha256sum -c -
+          sudo tar -xzf /tmp/gitleaks.tgz -C /usr/local/bin gitleaks
+      - name: Install web dependencies
+        run: pnpm install --frozen-lockfile
       # --fast is for the inner loop only; CI always runs the full contract (docs/testing.md).
       - name: Verification contract (skipped while scripts/check.conf does not exist — pre-bootstrap)
         run: ./scripts/ci check
