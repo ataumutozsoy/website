@@ -36,6 +36,7 @@ describe('a style attribute that sets a UX-24 property is refused (spec 0004, AC
     ['an identifier', '<div style={x}></div>'],
     ['a template literal', '<div style=`padding: 4px`></div>'],
     ['the shorthand', '<div {style}></div>'],
+    ['an upper-case attribute name', '<div STYLE={x}></div>'],
   ])('%s', async (_name, markup) => {
     expect(await ux24(markup)).not.toEqual([]);
   });

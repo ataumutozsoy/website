@@ -10,7 +10,7 @@ const UX24_PROPS =
   '|accent-?color|column-?rule(-?color)?|font(-?family)?|margin[a-z-]*|padding[a-z-]*|inset[a-z-]*' +
   '|(row-?|column-?)?gap|top|right|bottom|left)';
 const STYLE =
-  ':matches(JSXAttribute, AstroTemplateLiteralAttribute, AstroShorthandAttribute)[name.name="style"]';
+  ':matches(JSXAttribute, AstroTemplateLiteralAttribute, AstroShorthandAttribute)[name.name=/^style$/i]';
 const message =
   'UX-24: colours, font families and spacing come only from tokens in src/styles/_tokens.scss; ' +
   'a style attribute cannot use them, use a class (docs/design.md)';
