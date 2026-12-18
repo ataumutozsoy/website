@@ -70,7 +70,16 @@
         "fade-out",
         "scale-color",
         "adjust-color",
-        "change-color"
+        "change-color",
+        "hwb",
+        "to_space",
+        "to_gamut",
+        "adjust_hue",
+        "fade_in",
+        "fade_out",
+        "scale_color",
+        "adjust_color",
+        "change_color"
       ],
       {
         "message": "UX-24: colours come only from tokens in src/styles/_tokens.scss; derive a colour there first (docs/design.md)"

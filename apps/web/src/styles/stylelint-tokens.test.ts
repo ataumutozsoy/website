@@ -135,6 +135,13 @@ const colourFunctions: [string, string][] = [
   ['lighten', '.a {\n  color: lighten($color-accent, 10%);\n}\n'],
   ['rgba of a token', '.a {\n  color: rgba($color-accent, 0.5);\n}\n'],
   ['color-mix()', '.a {\n  color: color-mix(in srgb, $color-accent, $color-bg);\n}\n'],
+  ['an underscore spelling (fade_out)', '.a {\n  color: fade_out($color-accent, 0.1);\n}\n'],
+  ['an underscore spelling (adjust_hue)', '.a {\n  color: adjust_hue($color-accent, 10deg);\n}\n'],
+  [
+    'an underscore module member (color.to_space)',
+    '.a {\n  color: color.to_space($color-accent, hsl);\n}\n',
+  ],
+  ['color.hwb', '.a {\n  color: color.hwb(10, 20%, 30%);\n}\n'],
   ['relative colour syntax', '.a {\n  color: rgb(from $color-accent r g b / 50%);\n}\n'],
 ];
 
