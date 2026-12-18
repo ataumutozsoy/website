@@ -1,6 +1,6 @@
 # Spec 0003 — Automated UI/UX enforcement
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0003-plan.md`
 - Self-critique: done
