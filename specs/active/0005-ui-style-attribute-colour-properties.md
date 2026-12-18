@@ -3,7 +3,7 @@
 - Status: Draft
 - Mode: lite
 - Plan: `specs/plans/0005-plan.md`
-- Self-critique: pending
+- Self-critique: done
 
 ## Intent
 Spec 0004 made `web-lint` refuse a `style` attribute in an `.astro` file that sets a colour, a font
@@ -24,11 +24,12 @@ Deliberately not done here:
 
 ## Requirements
 - **R-1 — image and filter properties.** A `style` attribute in an `.astro` file may not set
-  `background-image`, `border-image`, `mask`, `filter`, `backdrop-filter` or `list-style`, nor the
-  image longhands `border-image-source`, `mask-image` and `list-style-image`. The rule covers every
-  form spec 0004 covers: a string value, an object with camelCase or kebab-case keys, and an
-  expression value.
-  [NEEDS CLARIFICATION: Should the whole `border-image-*` and `mask-*` families (for example `mask-border`, `mask-size`, `border-image-width`) and the vendor-prefixed spellings (`-webkit-mask-image`, `WebkitMaskImage`) be refused too? Recommendation: yes for both — the families by prefix, so no longhand is missed, and the `-webkit-` spellings of the listed properties, since browsers still honour `-webkit-mask`.]
+  `background-image`, `filter`, `backdrop-filter`, `list-style` or `list-style-image`, nor any
+  property of the `border-image` and `mask` families (`border-image`, `border-image-source`,
+  `border-image-width`…, `mask`, `mask-image`, `mask-border`, `mask-size`…). The `-webkit-`
+  spellings of these properties are refused too (`-webkit-mask-image`, `WebkitMaskImage`). The
+  rule covers every form spec 0004 covers: a string value, an object with camelCase or kebab-case
+  keys, and an expression value.
 - **R-2 — by key, not by value.** These properties are refused whatever their value, also a value
   with no colour such as `blur(2px)` or `url(…)`. Values in an attribute cannot use the tokens, and
   a class can.
@@ -52,7 +53,7 @@ they see is `scripts/check` (step `web-lint`) output.
 - **Split:** not needed; one capability (the lint), 6 criteria.
 
 ## Acceptance criteria
-- [ ] AC-1 — A `style` attribute that sets any R-1 property makes `web-lint` fail. Each property is shown, as an object with a camelCase key, as an object with a kebab-case key and as a string value.
+- [ ] AC-1 — A `style` attribute that sets any R-1 property makes `web-lint` fail. Each named property, one longhand of each family (`border-image-width`, `mask-size`) and one `-webkit-` spelling (`-webkit-mask-image` / `WebkitMaskImage`) are shown, as an object with a camelCase key, as an object with a kebab-case key and as a string value.
 - [ ] AC-2 — An R-1 property with a value that holds no colour, such as `filter: blur(2px)` or `background-image: url(/a.png)`, makes `web-lint` fail too.
 - [ ] AC-3 — A `style` attribute that sets only `display`, `opacity` or `border-radius` passes `web-lint`.
 - [ ] AC-4 — Every refusal in AC-1 and AC-2 names UX-24 and `docs/design.md`, the file and the line.
