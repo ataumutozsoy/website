@@ -17,6 +17,25 @@ async function lint(code: string, file = 'main.scss'): Promise<string[]> {
 
 const ux24 = (warnings: string[]) => warnings.filter((w) => w.includes('UX-24'));
 
+// A refusal must name UX-24 and the guide, and point at a file and a line (spec 0004, AC-6).
+async function refusals(code: string, file: string): Promise<string[]> {
+  const { results } = await stylelint.lint({
+    code,
+    codeFilename: `${stylesDir}${file}`,
+    configFile,
+  });
+  return results.flatMap((r) =>
+    r.warnings
+      .filter((w) => w.text.includes('UX-24'))
+      .map((w) => {
+        expect(w.text).toContain('docs/design.md');
+        expect(r.source).toContain(file);
+        expect(w.line).toBeGreaterThan(0);
+        return `${file}:${w.line} ${w.text}`;
+      }),
+  );
+}
+
 describe('raw values outside the token file are refused, citing UX-24 (spec 0003, AC-6)', () => {
   it.each([
     ['a hex colour', '.a {\n  color: #fff;\n}\n'],
@@ -53,5 +72,40 @@ describe('tokens, keywords and the token file stay green (spec 0003, AC-6)', () 
 
   it('allows raw values in _tokens.scss', async () => {
     expect(ux24(await lint('$color-x: #fff;\n$space-x: 4px;\n', '_tokens.scss'))).toEqual([]);
+  });
+});
+
+describe('raw values in .astro style blocks are refused (spec 0004, AC-1, AC-6)', () => {
+  it.each([
+    ['a scoped hex colour', '<style>\n  .a {\n    color: #fff;\n  }\n</style>\n'],
+    ['a scoped raw font family', '<style>\n  .a {\n    font-family: Arial;\n  }\n</style>\n'],
+    ['scoped raw padding', '<style>\n  .a {\n    padding: 4px;\n  }\n</style>\n'],
+    ['a global hex colour', '<style is:global>\n  .a {\n    color: #fff;\n  }\n</style>\n'],
+    [
+      'a global raw font family',
+      '<style is:global>\n  .a {\n    font-family: Arial;\n  }\n</style>\n',
+    ],
+    ['global raw padding', '<style is:global>\n  .a {\n    padding: 4px;\n  }\n</style>\n'],
+    [
+      'raw padding in an SCSS block',
+      '<style lang="scss">\n  .a {\n    padding: 4px;\n  }\n</style>\n',
+    ],
+  ])('%s', async (_name, code) => {
+    expect(await refusals(`<div class="a"></div>\n${code}`, 'Component.astro')).not.toEqual([]);
+  });
+});
+
+describe('token-only .astro style blocks pass (spec 0004, AC-2)', () => {
+  it('an SCSS block that uses tokens', async () => {
+    const code =
+      '<div class="a"></div>\n<style lang="scss">\n  @use \'../styles/tokens\' as *;\n\n' +
+      '  .a {\n    padding: $space-1;\n    color: $color-text;\n  }\n</style>\n';
+    expect(await lint(code, 'Component.astro')).toEqual([]);
+  });
+});
+
+describe('a plain style attribute passes stylelint (spec 0004, AC-3, M-3)', () => {
+  it('style="display: block"', async () => {
+    expect(await lint('<div style="display: block"></div>\n', 'Component.astro')).toEqual([]);
   });
 });

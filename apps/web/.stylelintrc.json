@@ -3,7 +3,9 @@
   "rules": {
     "selector-class-pattern": [
       "^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
-      { "message": "Use BEM: block__element--modifier (docs/conventions.md)" }
+      {
+        "message": "Use BEM: block__element--modifier (docs/conventions.md)"
+      }
     ],
     "color-no-hex": [
       true,
@@ -54,6 +56,13 @@
         "color-named": null,
         "function-disallowed-list": null,
         "declaration-property-value-allowed-list": null
+      }
+    },
+    {
+      "files": ["**/*.astro"],
+      "customSyntax": "postcss-html",
+      "rules": {
+        "no-invalid-position-declaration": null
       }
     }
   ]
