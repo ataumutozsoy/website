@@ -1,6 +1,6 @@
 # Spec 0002 — UI/UX design governance
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0002-plan.md`
 - Self-critique: done
