@@ -30,6 +30,7 @@ recommendation; ship, a Critical finding and a sensitive area stay human; `human
 | Architecture & boundaries | `docs/architecture.md` |
 | Domain language & business rules | `docs/domain.md` |
 | Coding conventions | `docs/conventions.md` |
+| UI/UX design rules (WCAG 2.2 AA, `UX-<n>`) | `docs/design.md` |
 | Testing rules | `docs/testing.md` |
 | Security rules | `docs/security.md` |
 | Git & branching rules | `docs/git.md` |
