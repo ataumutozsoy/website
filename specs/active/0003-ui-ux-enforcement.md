@@ -3,7 +3,7 @@
 - Status: Draft
 - Mode: lite
 - Plan: `specs/plans/0003-plan.md`
-- Self-critique: pending
+- Self-critique: done
 
 ## Intent
 Spec 0002 gave the site a UI/UX guide (`docs/design.md`), but almost every rule in it is checked
