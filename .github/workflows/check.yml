@@ -32,7 +32,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
       - name: pnpm (version from package.json packageManager)
@@ -56,7 +56,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # a project that adopted ANEW (scripts/adopt) has no extensions/: the job passes without it
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: hashFiles('extensions/vscode/package.json') != ''
         with:
           node-version: 24
@@ -78,7 +78,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # only the template has both: a project's own cli/ never runs this job (spec 0022, round 1 M-2)
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: hashFiles('cli/src/anew.ts') != '' && hashFiles('.anew-dev/README.md') != ''
         with:
           node-version: 24
