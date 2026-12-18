@@ -109,3 +109,48 @@ describe('a plain style attribute passes stylelint (spec 0004, AC-3, M-3)', () =
     expect(await lint('<div style="display: block"></div>\n', 'Component.astro')).toEqual([]);
   });
 });
+
+describe('local variables outside the token file (spec 0004, AC-4, AC-6)', () => {
+  it.each([
+    ['a raw colour', '$c: #fff;\n'],
+    ['a raw font family', "$f: 'Arial';\n"],
+    ['a raw length', '$g: 3px;\n'],
+    ['a raw percentage', '$g: 50%;\n'],
+  ])('refuses %s', async (_name, code) => {
+    expect(await refusals(code, 'main.scss')).not.toEqual([]);
+  });
+
+  it.each([
+    ['token arithmetic', '$g: $space-2 * 2;\n'],
+    ['math.div of tokens', '$g: math.div($space-2, 2);\n'],
+  ])('allows %s', async (_name, code) => {
+    expect(ux24(await lint(code))).toEqual([]);
+  });
+});
+
+const colourFunctions: [string, string][] = [
+  ['color.adjust', '.a {\n  color: color.adjust($color-accent, $lightness: 10%);\n}\n'],
+  ['color.mix', '.a {\n  color: color.mix($color-accent, $color-bg);\n}\n'],
+  ['color.scale', '.a {\n  color: color.scale($color-accent, $lightness: 10%);\n}\n'],
+  ['lighten', '.a {\n  color: lighten($color-accent, 10%);\n}\n'],
+  ['rgba of a token', '.a {\n  color: rgba($color-accent, 0.5);\n}\n'],
+  ['color-mix()', '.a {\n  color: color-mix(in srgb, $color-accent, $color-bg);\n}\n'],
+  ['relative colour syntax', '.a {\n  color: rgb(from $color-accent r g b / 50%);\n}\n'],
+];
+
+describe('colour functions outside the token file are refused (spec 0004, AC-5, AC-6)', () => {
+  it.each(colourFunctions)('%s', async (_name, code) => {
+    expect(await refusals(code, 'main.scss')).not.toEqual([]);
+  });
+});
+
+describe('colour functions inside the token file raise no UX-24 warning (spec 0004, AC-5)', () => {
+  it.each(colourFunctions)('%s', async (_name, code) => {
+    expect(ux24(await lint(code, '_tokens.scss'))).toEqual([]);
+  });
+
+  it('keeps native transforms and filters green', async () => {
+    const code = '.a {\n  transform: scale(1.1);\n  filter: invert(1) grayscale(1);\n}\n';
+    expect(await lint(code)).toEqual([]);
+  });
+});

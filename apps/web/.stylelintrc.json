@@ -20,7 +20,7 @@
       }
     ],
     "function-disallowed-list": [
-      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color"],
+      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color", "color-mix"],
       {
         "message": "UX-24: colours come only from tokens in src/styles/_tokens.scss (docs/design.md)"
       }
@@ -41,10 +41,39 @@
         ],
         "/^(gap|row-gap|column-gap|top|right|bottom|left)$/": [
           "/^(inherit|initial|unset|revert|((-?\\$[a-z0-9-]+(\\s*[*/]\\s*[0-9.]+)?|0|auto|calc\\(([-+*/\\s.0-9]|\\$[a-z0-9-]+)+\\))(\\s+|$))+)$/"
-        ]
+        ],
+        "/^\\$/": ["/^(\\s|\\$[a-z0-9-]+|-?[0-9]*\\.?[0-9]+|[-+*/(),]|math\\.div|!default)+$/"]
       },
       {
-        "message": "UX-24: spacing and font families come only from tokens in src/styles/_tokens.scss (docs/design.md)"
+        "message": "UX-24: colours, spacing, font families and local variables come only from tokens in src/styles/_tokens.scss (docs/design.md)"
+      }
+    ],
+    "scss/function-disallowed-list": [
+      [
+        "adjust",
+        "scale",
+        "change",
+        "mix",
+        "complement",
+        "invert",
+        "grayscale",
+        "to-space",
+        "to-gamut",
+        "lighten",
+        "darken",
+        "saturate",
+        "desaturate",
+        "adjust-hue",
+        "transparentize",
+        "opacify",
+        "fade-in",
+        "fade-out",
+        "scale-color",
+        "adjust-color",
+        "change-color"
+      ],
+      {
+        "message": "UX-24: colours come only from tokens in src/styles/_tokens.scss; derive a colour there first (docs/design.md)"
       }
     ]
   },
@@ -55,7 +84,8 @@
         "color-no-hex": null,
         "color-named": null,
         "function-disallowed-list": null,
-        "declaration-property-value-allowed-list": null
+        "declaration-property-value-allowed-list": null,
+        "scss/function-disallowed-list": null
       }
     },
     {
