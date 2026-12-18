@@ -4,11 +4,14 @@ import astro from 'eslint-plugin-astro';
 // UX-24 (docs/design.md; spec 0004, R-2): a style attribute cannot use the SCSS tokens, so it may
 // not set a colour, a font family or a spacing property. Hyphens are optional so camelCase keys
 // match too; a value whose properties cannot be read statically is refused whatever it sets.
+// Spec 0005: image and filter properties (and their -webkit- spellings) can carry a colour through a
+// gradient or a drop-shadow, so they are refused by key, whatever the value.
 const UX24_PROPS =
   '(color|background(-?color)?|border(-?(top|right|bottom|left|block|inline)(-?(start|end))?)?(-?color)?' +
   '|outline(-?color)?|fill|stroke|box-?shadow|text-?shadow|text-?decoration(-?color)?|caret-?color' +
   '|accent-?color|column-?rule(-?color)?|font(-?family)?|margin[a-z-]*|padding[a-z-]*|inset[a-z-]*' +
-  '|(row-?|column-?)?gap|top|right|bottom|left)';
+  '|(row-?|column-?)?gap|top|right|bottom|left' +
+  '|(-?webkit-?)?(background-?image|border-?image[a-z-]*|mask[a-z-]*|filter|backdrop-?filter|list-?style(-?image)?))';
 const STYLE =
   ':matches(JSXAttribute, AstroTemplateLiteralAttribute, AstroShorthandAttribute)[name.name=/^style$/i]';
 const message =
