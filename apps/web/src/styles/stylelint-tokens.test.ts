@@ -1,0 +1,57 @@
+import { fileURLToPath } from 'node:url';
+import stylelint from 'stylelint';
+import { describe, expect, it } from 'vitest';
+
+// The token lint (spec 0003, Requirement 4; docs/design.md UX-24), run with the project config.
+const configFile = fileURLToPath(new URL('../../.stylelintrc.json', import.meta.url));
+const stylesDir = fileURLToPath(new URL('./', import.meta.url));
+
+async function lint(code: string, file = 'main.scss'): Promise<string[]> {
+  const { results } = await stylelint.lint({
+    code,
+    codeFilename: `${stylesDir}${file}`,
+    configFile,
+  });
+  return results.flatMap((r) => r.warnings.map((w) => w.text));
+}
+
+const ux24 = (warnings: string[]) => warnings.filter((w) => w.includes('UX-24'));
+
+describe('raw values outside the token file are refused, citing UX-24 (spec 0003, AC-6)', () => {
+  it.each([
+    ['a hex colour', '.a {\n  color: #fff;\n}\n'],
+    ['an rgb() colour', '.a {\n  color: rgb(0 0 0);\n}\n'],
+    ['a named colour', '.a {\n  color: red;\n}\n'],
+    ['a raw font family', '.a {\n  font-family: Arial;\n}\n'],
+    ['the font shorthand', '.a {\n  font: 1rem $font-sans;\n}\n'],
+    ['raw padding', '.a {\n  padding: 4px;\n}\n'],
+    ['raw margin', '.a {\n  margin: 1rem;\n}\n'],
+    ['a raw gap', '.a {\n  gap: 3px;\n}\n'],
+    ['a raw offset', '.a {\n  top: 50%;\n}\n'],
+    ['a mixed value', '.a {\n  margin: 0 4px;\n}\n'],
+  ])('%s', async (_name, code) => {
+    expect(ux24(await lint(code))).not.toEqual([]);
+  });
+});
+
+describe('tokens, keywords and the token file stay green (spec 0003, AC-6)', () => {
+  it.each([
+    ['a spacing token', '.a {\n  padding: $space-1;\n}\n'],
+    ['zero and auto', '.a {\n  margin: 0 auto;\n}\n'],
+    ['a negative token', '.a {\n  margin-top: -$space-1;\n}\n'],
+    ['token arithmetic', '.a {\n  padding: $space-1 * 0.5 $space-1 * 1.5;\n}\n'],
+    ['calc of tokens', '.a {\n  gap: calc($space-1 * 1.5);\n}\n'],
+    ['a font token', '.a {\n  font-family: $font-sans;\n}\n'],
+    [
+      'currentcolor and transparent',
+      '.a {\n  border-color: currentcolor;\n  background: transparent;\n}\n',
+    ],
+    ['CSS-wide keywords', '.a {\n  margin: inherit;\n}\n'],
+  ])('%s', async (_name, code) => {
+    expect(await lint(code)).toEqual([]);
+  });
+
+  it('allows raw values in _tokens.scss', async () => {
+    expect(ux24(await lint('$color-x: #fff;\n$space-x: 4px;\n', '_tokens.scss'))).toEqual([]);
+  });
+});

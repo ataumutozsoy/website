@@ -42,8 +42,10 @@ keeps its id, struck through.
 - **review** — the Reviewer checks it (and QA where a manual check is named).
 - **human** — the owner judges it at SHIP, from the gallery.
 
-"tooling: spec 0003" marks a rule whose automated check is planned in spec 0003; until it
-ships, that rule's level is review.
+A rule a check enforces only in part reads "Level: tooling (<step>: what it covers); review for
+<the rest>": the named step fails on what it covers, and the Reviewer checks the rest. The
+checks are described in spec 0003: the accessibility scan, the contrast test and the skip-link
+test in `web-component`, and the token lint in `web-lint`.
 
 ## (a) Usability principles
 - **UX-1** — The interface shows where the visitor is and what is happening (current page marked in navigation, progress or state visible). — Level: review
@@ -56,24 +58,24 @@ ships, that rule's level is review.
 - **UX-8** — Do not change a pattern that works without knowing why it is there (Chesterton's fence): a spec that removes or alters an existing pattern names the reason. — Level: review
 
 ## (b) Accessibility — WCAG 2.2 Level AA
-- **UX-9** — The target is WCAG 2.2 Level AA on every page of the public site and the admin panel; a known gap is a finding, never a silent exception. — Level: review (tooling: spec 0003)
+- **UX-9** — The target is WCAG 2.2 Level AA on every page of the public site and the admin panel; a known gap is a finding, never a silent exception. — Level: tooling (`web-component`: axe scan of every page and state for the automatable WCAG 2.2 A/AA rules); review for the rest
 - **UX-10** — Every interactive element is reachable and operable with the keyboard alone, in a logical order, with no keyboard trap. — Level: review
 - **UX-11** — Keyboard focus is always visible and is never entirely hidden by sticky headers or overlays (WCAG 2.4.7, 2.4.11). — Level: review
 - **UX-12** — QA walks each UI flow keyboard-only (Tab, Shift+Tab, Enter, Space, Escape) and records it in the evidence table. — Level: review
 - **UX-13** — Content reflows without loss or two-way scrolling at 320 CSS px width, and text zoomed to 200 % stays readable and usable (WCAG 1.4.10, 1.4.4); QA checks both. — Level: review
-- **UX-14** — Text contrast is at least 4.5:1 (3:1 for large text) against its actual background, including over images. — Level: review (tooling: spec 0003)
+- **UX-14** — Text contrast is at least 4.5:1 (3:1 for large text) against its actual background, including over images. — Level: tooling (`web-component`: contrast of the pairs declared in `src/styles/contrast-pairs.ts`); review for undeclared uses and text over images
 - **UX-15** — Non-text contrast — control borders, focus indicators, icons that carry meaning — is at least 3:1 (WCAG 1.4.11). — Level: review
 - **UX-16** — Colour is never the only carrier of meaning: state, errors and links also differ in text, shape or underline (colour-blind safe). — Level: review
-- **UX-17** — Every meaningful image has a text alternative that says what it shows or does; decorative images have empty alt text. — Level: review (tooling: spec 0003)
-- **UX-18** — Every control has an accessible name that matches its visible label. — Level: review (tooling: spec 0003)
+- **UX-17** — Every meaningful image has a text alternative that says what it shows or does; decorative images have empty alt text. — Level: tooling (`web-component`: axe scan — alternative text present); review for whether it describes the image
+- **UX-18** — Every control has an accessible name that matches its visible label. — Level: tooling (`web-component`: axe scan — accessible names); review for whether the name matches the visible label
 - **UX-19** — Pointer targets are at least 24 × 24 CSS px or have that much spacing, except links inside running text and targets with an equivalent control that meets the size (WCAG 2.5.8). — Level: review
-- **UX-20** — Pages use semantic HTML: one `h1`, headings in order, landmarks (`header`, `nav`, `main`, `footer`), lists as lists, buttons as buttons and links as links. — Level: review (tooling: spec 0003)
+- **UX-20** — Pages use semantic HTML: one `h1`, headings in order, landmarks (`header`, `nav`, `main`, `footer`), lists as lists, buttons as buttons and links as links. — Level: tooling (`web-component`: axe scan — an `h1` exists, heading order, exactly one `main` landmark, regions, list structure); review for only one `h1`, the other landmarks, and buttons versus links
 - **UX-21** — ARIA is used only where native HTML cannot express the role or state, and never contradicts it. — Level: review
-- **UX-22** — Every page declares its language (`lang="en"`); a passage in another language declares its own. — Level: review (tooling: spec 0003)
-- **UX-23** — A page has a unique, descriptive `<title>` and a skip link to the main content. — Level: review
+- **UX-22** — Every page declares its language (`lang="en"`); a passage in another language declares its own. — Level: tooling (`web-component`: axe scan — page `lang`); review for passages in another language
+- **UX-23** — A page has a unique, descriptive `<title>` and a skip link to the main content. — Level: tooling (`web-component`: the skip-link test, and axe `document-title` for a non-empty title); review for a unique, descriptive title
 
 ## (c) Visual system
-- **UX-24** — Colours, font families, spacing steps and layout widths come only from the token file (`apps/web/src/styles/_tokens.scss`); a new value is added there first. — Level: review (tooling: spec 0003)
+- **UX-24** — Colours, font families, spacing steps and layout widths come only from the token file (`apps/web/src/styles/_tokens.scss`); a new value is added there first. — Level: tooling (`web-lint`: stylelint refuses raw colours, font families and spacing in `.scss` outside the token file); review for layout widths, `.astro` style blocks and local variables (B-8)
 - **UX-25** — One type scale: body text at least 16 px equivalent, line height about 1.5 for body text, line length about 45–80 characters. — Level: review
 - **UX-26** — At most two font weights per text role and one self-hosted family (`docs/conventions.md`, Font). — Level: review
 - **UX-27** — Spacing uses the token steps, so related items sit closer than unrelated ones (proximity shows grouping). — Level: human

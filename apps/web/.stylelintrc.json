@@ -4,6 +4,57 @@
     "selector-class-pattern": [
       "^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
       { "message": "Use BEM: block__element--modifier (docs/conventions.md)" }
+    ],
+    "color-no-hex": [
+      true,
+      {
+        "message": "UX-24: colours come only from tokens in src/styles/_tokens.scss (docs/design.md)"
+      }
+    ],
+    "color-named": [
+      "never",
+      {
+        "message": "UX-24: colours come only from tokens in src/styles/_tokens.scss (docs/design.md)"
+      }
+    ],
+    "function-disallowed-list": [
+      ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch", "color"],
+      {
+        "message": "UX-24: colours come only from tokens in src/styles/_tokens.scss (docs/design.md)"
+      }
+    ],
+    "property-disallowed-list": [
+      ["font"],
+      {
+        "message": "UX-24: use font-family with a token, not the font shorthand (docs/design.md)"
+      }
+    ],
+    "declaration-property-value-allowed-list": [
+      {
+        "font-family": [
+          "/^(inherit|initial|unset|revert|\\$[a-z0-9-]+(\\s*,\\s*\\$[a-z0-9-]+)*)$/"
+        ],
+        "/^(margin|padding|inset)/": [
+          "/^(inherit|initial|unset|revert|((-?\\$[a-z0-9-]+(\\s*[*/]\\s*[0-9.]+)?|0|auto|calc\\(([-+*/\\s.0-9]|\\$[a-z0-9-]+)+\\))(\\s+|$))+)$/"
+        ],
+        "/^(gap|row-gap|column-gap|top|right|bottom|left)$/": [
+          "/^(inherit|initial|unset|revert|((-?\\$[a-z0-9-]+(\\s*[*/]\\s*[0-9.]+)?|0|auto|calc\\(([-+*/\\s.0-9]|\\$[a-z0-9-]+)+\\))(\\s+|$))+)$/"
+        ]
+      },
+      {
+        "message": "UX-24: spacing and font families come only from tokens in src/styles/_tokens.scss (docs/design.md)"
+      }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/styles/_tokens.scss"],
+      "rules": {
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null,
+        "declaration-property-value-allowed-list": null
+      }
+    }
+  ]
 }

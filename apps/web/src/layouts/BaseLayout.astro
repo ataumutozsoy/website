@@ -24,7 +24,10 @@ const { title } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
-    <main class="page">
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <main id="main" class="page" tabindex="-1">
       <slot />
     </main>
   </body>
