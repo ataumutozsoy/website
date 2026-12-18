@@ -1,6 +1,6 @@
 # Spec 0004 — Close the UX-24 token-lint loopholes
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0004-plan.md`
 - Self-critique: done
@@ -62,22 +62,22 @@ they see is `scripts/check` (step `web-lint`) output.
 - **Split:** not needed; one capability (the lint), 9 criteria.
 
 ## Acceptance criteria
-- [ ] AC-1 — A `<style>` block in an `.astro` file with a raw colour, a raw font family or a raw spacing value makes `web-lint` fail. Each of the three is shown, and both the scoped and the `is:global` forms are covered.
-- [ ] AC-2 — A `<style lang="scss">` block in an `.astro` file that uses only tokens passes `web-lint`.
-- [ ] AC-3 — A `style` attribute that sets a colour, a font family or a spacing property makes `web-lint` fail. This holds for a literal value and for an expression value. A `style` attribute that sets only another property, for example `display`, passes.
-- [ ] AC-4 — Outside the token file, a local variable with a raw colour, a raw font family or a raw length makes `web-lint` fail. A local variable built only from tokens passes.
-- [ ] AC-5 — Outside the token file, a colour function makes `web-lint` fail. Each of these is shown: `color.adjust`, `color.mix`, `lighten`, `rgba($token, …)`, `color-mix()` and relative colour syntax. The same functions inside the token file pass.
-- [ ] AC-6 — Every refusal in AC-1, AC-3, AC-4 and AC-5 names UX-24 and `docs/design.md`, the file and the line.
-- [ ] AC-7 — The existing `.scss` and `.astro` files pass `web-lint` with no change to them.
-- [ ] AC-8 — UX-24 in `docs/design.md` names `.astro` style blocks and attributes, local variables and colour functions as covered by `web-lint`. Only layout widths stay under review. B-8 is gone from `specs/backlog.md`.
-- [ ] AC-9 — The fast-profile median grows by no more than about 10 s, measured as in spec 0003.
+- [x] AC-1 — A `<style>` block in an `.astro` file with a raw colour, a raw font family or a raw spacing value makes `web-lint` fail. Each of the three is shown, and both the scoped and the `is:global` forms are covered.
+- [x] AC-2 — A `<style lang="scss">` block in an `.astro` file that uses only tokens passes `web-lint`.
+- [x] AC-3 — A `style` attribute that sets a colour, a font family or a spacing property makes `web-lint` fail. This holds for a literal value and for an expression value. A `style` attribute that sets only another property, for example `display`, passes.
+- [x] AC-4 — Outside the token file, a local variable with a raw colour, a raw font family or a raw length makes `web-lint` fail. A local variable built only from tokens passes.
+- [x] AC-5 — Outside the token file, a colour function makes `web-lint` fail. Each of these is shown: `color.adjust`, `color.mix`, `lighten`, `rgba($token, …)`, `color-mix()` and relative colour syntax. The same functions inside the token file pass.
+- [x] AC-6 — Every refusal in AC-1, AC-3, AC-4 and AC-5 names UX-24 and `docs/design.md`, the file and the line.
+- [x] AC-7 — The existing `.scss` and `.astro` files pass `web-lint` with no change to them.
+- [x] AC-8 — UX-24 in `docs/design.md` names `.astro` style blocks and attributes, local variables and colour functions as covered by `web-lint`. Only layout widths stay under review. B-8 is gone from `specs/backlog.md`.
+- [x] AC-9 — The fast-profile median grows by no more than about 10 s, measured as in spec 0003.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
