@@ -9,7 +9,7 @@ jobs:
   doctor:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # doctor diffs specs/done/ against the PR's merge-base; a shallow clone has no base
       # scripts/ci is the same verification on every host or none (docs/ci/README.md). A pull request
@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # the secrets step scans the full history (gitleaks git)
       # Toolchain for scripts/check.conf (spec 0001): Java 25, Node 24 + pnpm, gitleaks; Docker is on the runner.
@@ -54,7 +54,7 @@ jobs:
       run:
         working-directory: extensions/vscode
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # a project that adopted ANEW (scripts/adopt) has no extensions/: the job passes without it
       - uses: actions/setup-node@v4
         if: hashFiles('extensions/vscode/package.json') != ''
@@ -76,7 +76,7 @@ jobs:
       run:
         working-directory: cli
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # only the template has both: a project's own cli/ never runs this job (spec 0022, round 1 M-2)
       - uses: actions/setup-node@v4
         if: hashFiles('cli/src/anew.ts') != '' && hashFiles('.anew-dev/README.md') != ''
