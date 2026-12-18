@@ -82,8 +82,8 @@ they see is `scripts/check` (step `web-lint`) output.
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 after approval (self-critique gaps folded before approval) |
+| Fix rounds | 1 (fix-1, review round 1) |
+| Review findings: real / noise / deferred | 3 / 6 / 2 (review round 1: 3 / 3 / 1; review round 2: 0 / 1 / 0, investigate → R-05, no repro; VERIFY round 1: 0 / 2 / 1; plan checks: 9 / 2 / 0, as plan fixes and A-1…A-4) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | — (not deployed yet) |
