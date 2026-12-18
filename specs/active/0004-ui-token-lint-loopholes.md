@@ -1,6 +1,6 @@
 # Spec 0004 — Close the UX-24 token-lint loopholes
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0004-plan.md`
 - Self-critique: done
