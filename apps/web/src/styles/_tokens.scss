@@ -6,8 +6,9 @@ $color-muted: #a9b1c2; // on $color-bg: > 7:1
 $color-accent: #ff4d3d;
 $color-ok: #4ade80;
 $color-down: #fbbf24;
+$font-family-inter: 'Inter';
 $font-sans:
-  'Inter',
+  $font-family-inter,
   system-ui,
   -apple-system,
   'Segoe UI',
