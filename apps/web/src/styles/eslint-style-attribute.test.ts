@@ -51,3 +51,19 @@ describe('a style attribute that sets only other properties passes (spec 0004, A
     expect(await ux24(markup)).toEqual([]);
   });
 });
+
+describe('a style block the token lint cannot read is refused (spec 0004, R-1)', () => {
+  it.each([
+    ['lang="sass"', '<style lang="sass">\n.a\n  color: #fff\n</style>'],
+    ['lang="less"', '<style lang="less">\n.a { padding: 4px; }\n</style>'],
+  ])('%s', async (_name, markup) => {
+    expect(await ux24(markup)).not.toEqual([]);
+  });
+
+  it.each([
+    ['lang="scss"', '<style lang="scss">\n.a { padding: $space-1; }\n</style>'],
+    ['no lang', '<style>\n.a { display: block; }\n</style>'],
+  ])('%s passes', async (_name, markup) => {
+    expect(await ux24(markup)).toEqual([]);
+  });
+});

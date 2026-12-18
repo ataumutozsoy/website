@@ -33,6 +33,13 @@ export default [
           `${OBJECT} > SpreadElement`,
           `${STYLE} > JSXExpressionContainer > :not(ObjectExpression)`,
         ].map((selector) => ({ selector, message })),
+        {
+          // postcss-html skips lang="sass" and lang="less" blocks, so stylelint never sees them.
+          selector:
+            'JSXOpeningElement[name.name="style"] > JSXAttribute[name.name=/^lang$/i]:not([value.value=/^(scss|css)$/i])',
+          message:
+            'UX-24: a style block uses lang="scss" or plain CSS, so the token lint can read it (docs/design.md)',
+        },
       ],
     },
   },
