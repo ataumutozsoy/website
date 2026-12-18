@@ -28,7 +28,7 @@ jobs:
         with:
           fetch-depth: 0   # the secrets step scans the full history (gitleaks git)
       # Toolchain for scripts/check.conf (spec 0001): Java 25, Node 24 + pnpm, gitleaks; Docker is on the runner.
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
