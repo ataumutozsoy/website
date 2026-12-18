@@ -101,42 +101,42 @@ Deliberately not done here:
   - the admin panel, which does not exist yet.
 
 ## Acceptance criteria
-- [ ] AC-1 — **Scan coverage.** `scripts/check` (fast) runs an accessibility scan with WCAG 2.2 A
+- [x] AC-1 — **Scan coverage.** `scripts/check` (fast) runs an accessibility scan with WCAG 2.2 A
   and AA rules on the home page "status shown", the home page "database down" and the "temporarily
   unavailable" page, and all three pass.
-- [ ] AC-2 — **Scan failure.** A planted violation (an image without alternative text, or a page
+- [x] AC-2 — **Scan failure.** A planted violation (an image without alternative text, or a page
   without a language) turns the check red. The message names the page, the state, the rule and
   the element.
-- [ ] AC-3 — **Unscanned page.** A page added under `src/pages` with no scan turns the check red,
+- [x] AC-3 — **Unscanned page.** A page added under `src/pages` with no scan turns the check red,
   naming the page.
-- [ ] AC-4 — **Contrast pass.** Every declared text/background pairing meets its WCAG AA threshold.
-- [ ] AC-5 — **Contrast failure.** A declared pairing below its threshold (for example, muted text
+- [x] AC-4 — **Contrast pass.** Every declared text/background pairing meets its WCAG AA threshold.
+- [x] AC-5 — **Contrast failure.** A declared pairing below its threshold (for example, muted text
   on the surface colour set too dark) turns the check red, naming both tokens and the ratio.
-- [ ] AC-6 — **Token lint.** A raw colour, a raw font family, or a raw margin, padding or gap value
+- [x] AC-6 — **Token lint.** A raw colour, a raw font family, or a raw margin, padding or gap value
   in a stylesheet outside the token file turns the check red, citing UX-24. Each of the three kinds
   is shown red. The token file itself, and the allowed keywords, stay green.
-- [ ] AC-7 — **Existing styles.** The existing stylesheets pass the token lint. Any spacing value
+- [x] AC-7 — **Existing styles.** The existing stylesheets pass the token lint. Any spacing value
   they need comes from a token.
-- [ ] AC-8 — **Skip link.** On every page in every state, the first focusable element is a "Skip to
+- [x] AC-8 — **Skip link.** On every page in every state, the first focusable element is a "Skip to
   content" link to the main content. It is visually hidden until focused and visible when focused.
-- [ ] AC-9 — **Guide levels.** In `docs/design.md`, every rule enforced by this spec reads Level:
+- [x] AC-9 — **Guide levels.** In `docs/design.md`, every rule enforced by this spec reads Level:
   tooling with its check step named. No "tooling: spec 0003" note remains. No rule claims tooling
   that `scripts/check` does not run.
-- [ ] AC-10 — **Speed.** The new checks run in the fast profile, which grows by at most about 15 s
+- [x] AC-10 — **Speed.** The new checks run in the fast profile, which grows by at most about 15 s
   (measured before and after). Full `scripts/check` stays green.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 after approval (5 self-critique gaps folded before approval) |
+| Fix rounds | 2 (fix-1 review round 1; fix-2 VERIFY round 1) |
+| Review findings: real / noise / deferred | 4 / 4 / 2 (review rounds 1–2: 3 / 2 / 2, plus 1 investigate → QA; VERIFY round 1: 1 / 2 / 0; plan checks: 12 / 3 / 1, as plan fixes and A-1…A-4) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | — (not deployed yet) |
