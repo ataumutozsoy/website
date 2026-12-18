@@ -19,13 +19,15 @@ export const EXTRA_RULES = [
  * Rules that need a browser's layout or loaded CSS, which jsdom does not have. Each is covered
  * elsewhere (plan 0003): colour-contrast by the token contrast test (UX-14) and review;
  * target-size (UX-19), link-in-text-block (UX-16) and scrollable-region-focusable (UX-10) by
- * review and QA's keyboard-only check.
+ * review and QA's keyboard-only check; label-content-name-mismatch (UX-18) needs a canvas to
+ * measure text and is covered by review.
  */
 export const LAYOUT_RULES = [
   'color-contrast',
   'target-size',
   'link-in-text-block',
   'scrollable-region-focusable',
+  'label-content-name-mismatch',
 ];
 
 export interface ScanResult {

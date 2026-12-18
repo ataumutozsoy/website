@@ -79,6 +79,14 @@ describe('the scan reports what it finds (spec 0003, AC-2)', () => {
     expect(violations).toContain('fixture · no main · landmark-one-main · html');
   });
 
+  it('passes a control whose accessible name matches its label (no canvas-dependent rule errors)', async () => {
+    const { violations } = await scanHtml(
+      page('<button aria-label="Open menu">Open menu</button>'),
+      'fixture · labelled button',
+    );
+    expect(violations).toEqual([]);
+  });
+
   it('runs every rule: nothing is left incomplete by an axe error', async () => {
     const { violations, incomplete } = await scanHtml(page('<p>x</p>'), 'fixture · clean');
     expect(violations.filter((v) => v.includes('axe error'))).toEqual([]);

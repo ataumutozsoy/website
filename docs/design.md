@@ -67,7 +67,7 @@ test in `web-component`, and the token lint in `web-lint`.
 - **UX-15** — Non-text contrast — control borders, focus indicators, icons that carry meaning — is at least 3:1 (WCAG 1.4.11). — Level: review
 - **UX-16** — Colour is never the only carrier of meaning: state, errors and links also differ in text, shape or underline (colour-blind safe). — Level: review
 - **UX-17** — Every meaningful image has a text alternative that says what it shows or does; decorative images have empty alt text. — Level: tooling (`web-component`: axe scan — alternative text present); review for whether it describes the image
-- **UX-18** — Every control has an accessible name that matches its visible label. — Level: tooling (`web-component`: axe scan — accessible names, and part of name-matches-label); review for the rest
+- **UX-18** — Every control has an accessible name that matches its visible label. — Level: tooling (`web-component`: axe scan — accessible names); review for whether the name matches the visible label
 - **UX-19** — Pointer targets are at least 24 × 24 CSS px or have that much spacing, except links inside running text and targets with an equivalent control that meets the size (WCAG 2.5.8). — Level: review
 - **UX-20** — Pages use semantic HTML: one `h1`, headings in order, landmarks (`header`, `nav`, `main`, `footer`), lists as lists, buttons as buttons and links as links. — Level: tooling (`web-component`: axe scan — an `h1` exists, heading order, exactly one `main` landmark, regions, list structure); review for only one `h1`, the other landmarks, and buttons versus links
 - **UX-21** — ARIA is used only where native HTML cannot express the role or state, and never contradicts it. — Level: review
