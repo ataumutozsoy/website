@@ -3,7 +3,7 @@
 - Status: Draft
 - Mode: lite
 - Plan: `specs/plans/0002-plan.md`
-- Self-critique: pending
+- Self-critique: done
 
 ## Intent
 The site owner wants every user-facing change to ataumutozsoy.com (the public site and the
