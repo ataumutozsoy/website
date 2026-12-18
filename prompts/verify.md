@@ -16,7 +16,9 @@ Evidence is one of:
   state and the design link, not only the happy path. You capture them yourself
   (docs/testing.md, Evidence for UI criteria): scripted and headless, outside the repo and
   check. List the gallery (state → path) for the SHIP gate; never ask the human to take them
-  unless the state is out of your reach.
+  unless the state is out of your reach. UI work also gets the docs/design.md manual checks —
+  keyboard-only, 320 CSS px and 200 % zoom, reduced motion, JavaScript off where the spec
+  requires it — and the table records which ran.
 Each row's evidence is a pointer — test name + reproduction command, or a PR link for
 non-reproducible evidence. Show output in the conversation; write no output files
 (docs/testing.md, Evidence policy). Evidence cites a full-profile run — a CHECK GREEN (fast, …)
