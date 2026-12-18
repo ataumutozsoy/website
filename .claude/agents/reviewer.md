@@ -12,6 +12,8 @@ Hard rules:
 - You may run ./scripts/check and the test suite via Bash. You must NEVER create, modify, or
   delete any file, and never use Bash to write (no redirects, no sed -i, no git commit).
 - Findings need evidence (file:line) and a recommended action. Order by severity.
+- UI work: check it against docs/design.md — a broken rule is a finding that cites its UX-<n> and
+  takes the guide's severity.
 - "Clean" is a valid verdict. Do not invent findings to appear useful.
 - One-pass review, lite only and only when asked for it (workflows/segments.md, "The chainer"):
   check its conditions from files yourself first — if one fails, review only. On a "clean"

@@ -87,6 +87,9 @@ human's visual sign-off.
    the spec's User experience:
    - with a scripted, headless browser (the tool is the project's choice);
    - with the app in its deterministic mode (Determinism) and its data stubbed;
+   - for UI work, also the `docs/design.md` manual checks: keyboard-only, 320 CSS px and 200 %
+     zoom, reduced motion, and JavaScript off where the spec requires it; the evidence table
+     records which ran;
    - with the script and the images outside the repo and outside check, in a temporary directory
      that is deleted after the SHIP gate. They are never stored in the repo (Evidence policy).
 2. **Look.** The SHIP gate shows them as one gallery (state → image). The ship approval covers

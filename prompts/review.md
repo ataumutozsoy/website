@@ -17,7 +17,8 @@ specs/plans/<NNNN>-plan.md:
 For each dimension give concrete findings WITH EVIDENCE (file:line, commands to reproduce — never
 saved artifacts), or explicitly say "clean":
 - Correctness: are the acceptance criteria actually met? UI: every state listed in the spec's
-  User experience is implemented; accessibility expectations met.
+  User experience is implemented; accessibility expectations met. UI work is checked against
+  docs/design.md: a broken rule is a finding that cites its UX-<n> and takes the guide's severity.
 - Plan conformance: do the changed files match the plan's file list and its approved
   Amendments (A-n)? Each file outside them is a finding (plan drift, R-07).
 - Security: authz, input validation, data leaks, secrets (docs/security.md).

@@ -14,6 +14,8 @@ specs/plans/TEMPLATE.md:
 - Criterion ↔ test map: every acceptance criterion, the test that will prove it, and the profile
   it runs in (fast or full). A new test must be caught by its step's selector in
   scripts/check.conf (docs/testing.md, Two speeds, rule 4).
+- UI work: the docs/design.md rules (UX-<n>) the change touches, each with its proof — a test, a
+  scripts/check step, or a review/verify check. No user interface: skip it.
 
 SIZE: a plan over ~150 lines means the spec is too big — recommend a split (prompts/spec.md,
 SIZE) before asking for approval.
