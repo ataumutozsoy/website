@@ -1,6 +1,6 @@
 # Spec 0001 — Walking skeleton
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
@@ -65,24 +65,24 @@ content (posts and projects), the admin panel, the production deploy, and the e2
 - Split: proposed none; kept as one — owner, single capability (prove the stack end to end); 11 criteria.
 
 ## Acceptance criteria
-- [ ] AC-1 — With the stack running and the database up, `GET /` answers 200 with server-rendered HTML (present without JavaScript) that contains the site name in the only `h1`, the tagline, and a status line showing the API version, database `up` and the applied schema version, as the API reports them at request time; the page has `lang="en"`.
-- [ ] AC-2 — With the API up and the database unreachable, the API's health report says the database is `down` and answers 503, and `GET /` still renders with the status line showing database `down`.
-- [ ] AC-3 — With the API unreachable or not answering within 2 seconds, `GET /` answers 503 with a "temporarily unavailable" page that contains no stack trace, host name, port or exception text.
-- [ ] AC-4 — Starting the API against an empty database creates the schema through the versioned migrations, and the reported schema version equals the latest migration; started against a schema that does not match the entities, the API fails to start.
-- [ ] AC-5 — With a required secret variable missing, the service stops at startup with a message naming the variable; no secret value appears in any log line in any test.
-- [ ] AC-6 — The repository contains a template of every required environment variable with placeholder values, no real `.env` file is tracked, and the secrets scan finds nothing.
-- [ ] AC-7 — One documented command starts web, API and database locally and `GET /` then satisfies AC-1; one documented command stops them and leaves no container, network or volume of the project behind.
-- [ ] AC-8 — The architecture tests fail when a controller uses a repository, when domain code uses web types, or when one module uses another module's internals (forbidden dependencies 2–4); the front end has no database driver dependency (rule 1).
-- [ ] AC-9 — `./scripts/check --fast` and `./scripts/check` are green with every step named in Requirement 7 active, the coverage threshold enforced (shown by a deliberate break: an untested domain class turns check red), and the residue test clean for both profiles.
-- [ ] AC-10 — On a pull request, CI runs the full profile and it is green.
-- [ ] AC-11 — The detailed health report cannot be reached from outside the stack (a request through the public entry point gets no health details), while the front end reads it on the server.
+- [x] AC-1 — With the stack running and the database up, `GET /` answers 200 with server-rendered HTML (present without JavaScript) that contains the site name in the only `h1`, the tagline, and a status line showing the API version, database `up` and the applied schema version, as the API reports them at request time; the page has `lang="en"`.
+- [x] AC-2 — With the API up and the database unreachable, the API's health report says the database is `down` and answers 503, and `GET /` still renders with the status line showing database `down`.
+- [x] AC-3 — With the API unreachable or not answering within 2 seconds, `GET /` answers 503 with a "temporarily unavailable" page that contains no stack trace, host name, port or exception text.
+- [x] AC-4 — Starting the API against an empty database creates the schema through the versioned migrations, and the reported schema version equals the latest migration; started against a schema that does not match the entities, the API fails to start.
+- [x] AC-5 — With a required secret variable missing, the service stops at startup with a message naming the variable; no secret value appears in any log line in any test.
+- [x] AC-6 — The repository contains a template of every required environment variable with placeholder values, no real `.env` file is tracked, and the secrets scan finds nothing.
+- [x] AC-7 — One documented command starts web, API and database locally and `GET /` then satisfies AC-1; one documented command stops them and leaves no container, network or volume of the project behind.
+- [x] AC-8 — The architecture tests fail when a controller uses a repository, when domain code uses web types, or when one module uses another module's internals (forbidden dependencies 2–4); the front end has no database driver dependency (rule 1).
+- [x] AC-9 — `./scripts/check --fast` and `./scripts/check` are green with every step named in Requirement 7 active, the coverage threshold enforced (shown by a deliberate break: an untested domain class turns check red), and the residue test clean for both profiles.
+- [x] AC-10 — On a pull request, CI runs the full profile and it is green.
+- [x] AC-11 — The detailed health report cannot be reached from outside the stack (a request through the public entry point gets no health details), while the front end reads it on the server.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
