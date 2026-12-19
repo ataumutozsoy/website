@@ -13,7 +13,9 @@ const healthReport = (db: 'UP' | 'DOWN') => ({
 
 async function render() {
   const container = await AstroContainer.create();
-  const response = await container.renderToResponse(Status);
+  const response = await container.renderToResponse(Status, {
+    request: new Request('https://ataumutozsoy.com/status'),
+  });
   return { status: response.status, html: await response.text() };
 }
 
@@ -40,6 +42,7 @@ describe('status page', () => {
     expect(html).toContain('API 0.1.0');
     expect(html).toContain('database up');
     expect(html).toContain('schema 1');
+    expect(html).toMatch(/<a[^>]*href="\/status"[^>]*aria-current="page"/);
   });
 
   it('still renders, showing database down, when the API reports it (spec 0001 AC-2)', async () => {

@@ -5,7 +5,8 @@
 #   AC-11 the API publishes no port; the public entry point serves no health details
 #   AC-2  database stopped → GET /status still renders, status shows database down; also on the
 #         API's first request after a restart (cold start, review round 2, L-1)
-#   AC-3  API stopped → GET /status → 503 "temporarily unavailable", no internals
+#   AC-3  API stopped → GET /status → 503 "temporarily unavailable", no internals; GET / → 200
+#         with the hero and no status line (spec 0006, AC-10)
 #   AC-5  the generated database password appears in no log line of any service
 #   AC-7  down -v leaves no container, network or volume of the project
 # Resource hygiene: a fixed project name, `down -v` on every exit path, the exit code kept.
@@ -80,6 +81,14 @@ for internal in ECONNREFUSED ENOTFOUND 'api:8081' TypeError Exception; do
   ! grep -q "$internal" "$tmp/body" || fail "AC-3 page leaks '$internal'"
 done
 ok "AC-3 API stopped → 503 temporarily-unavailable page, no internals"
+# Spec 0006 AC-10: the home page calls no API, so it still renders with the API stopped. Only
+# stable hooks are checked, never the draft text.
+code=$(page "$URL")
+[ "$code" = 200 ] || fail "0006 AC-10 home page answered $code with the API stopped"
+[ "$(grep -o '<h1' "$tmp/body" | wc -l | tr -d ' ')" = 1 ] || fail "0006 AC-10 home page: not exactly one h1"
+grep -q 'data-testid="hero"' "$tmp/body" || fail "0006 AC-10 home page has no hero"
+! grep -q 'data-testid="status-line"' "$tmp/body" || fail "0006 AC-10 home page still shows the status line"
+ok "0006 AC-10 API stopped → home page still renders, with no status line"
 
 # --- AC-2, cold start (review round 2, L-1): a freshly started API whose database dies before any
 # request reaches it. One request, no retry: it must render "database down" within the web's 2 s.

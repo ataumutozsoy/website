@@ -1,0 +1,40 @@
+---
+// About (spec 0006, R-5.4).
+import type { HomeContent } from '../../data/home';
+
+interface Props {
+  about: HomeContent['about'];
+}
+
+const { about } = Astro.props;
+---
+
+<section class="about" id="about" data-testid="about" aria-labelledby="about-title">
+  <h2 class="about__title" id="about-title">
+    {about.heading}
+  </h2>
+  {about.paragraphs.map((text) => (
+    <p class="about__text">{text}</p>
+  ))}
+</section>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  .about {
+    max-width: 40rem;
+    padding: $space-8 0;
+  }
+
+  .about__title {
+    margin: 0 0 $space-2;
+    font-size: $font-size-h2;
+    font-weight: $font-weight-black;
+    line-height: $line-height-tight;
+  }
+
+  .about__text {
+    margin: 0 0 $space-2;
+    font-size: $font-size-lead;
+  }
+</style>

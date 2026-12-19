@@ -43,16 +43,12 @@ export const PAGES: ScannedPage[] = [
   {
     route: 'index',
     component: Index,
+    // The home page calls no API (spec 0006, R-6): one state, with a fetch that would fail.
     states: [
-      { name: 'status shown', fetch: async () => Response.json(health('UP')) },
       {
-        name: 'database down',
-        fetch: async () => Response.json(health('DOWN'), { status: 503 }),
-      },
-      {
-        name: 'temporarily unavailable',
+        name: 'home',
         fetch: async () => {
-          throw new TypeError('fetch failed');
+          throw new TypeError('the home page must not call the API');
         },
       },
     ],

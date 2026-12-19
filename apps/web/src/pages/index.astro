@@ -1,30 +1,17 @@
 ---
+// The home page (spec 0006, R-5): static content from src/data/home.ts. It calls no API, so it
+// always renders; the live status is on /status (R-6).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import StatusLine from '../components/StatusLine.astro';
-import Unavailable from '../components/Unavailable.astro';
-import { getSiteStatus } from '../lib/api-status';
-
-const status = await getSiteStatus();
-if (status.kind === 'unavailable') {
-  Astro.response.status = 503;
-  Astro.response.headers.set('Retry-After', '60');
-}
+import Hero from '../components/home/Hero.astro';
+import Numbers from '../components/home/Numbers.astro';
+import Services from '../components/home/Services.astro';
+import About from '../components/home/About.astro';
+import { home } from '../data/home';
 ---
 
-<BaseLayout title="Ata Umut Özsoy">
-  {status.kind === 'ok' ? (
-    <section class="hero">
-      <h1 class="hero__title">
-        Ata Umut Özsoy<span class="hero__accent">.</span>
-      </h1>
-      <p class="hero__tagline">Software engineer · Portfolio and blog coming soon.</p>
-      <StatusLine
-        apiVersion={status.apiVersion}
-        database={status.database}
-        schemaVersion={status.schemaVersion}
-      />
-    </section>
-  ) : (
-    <Unavailable />
-  )}
+<BaseLayout title="Ata Umut Özsoy — software engineer">
+  <Hero hero={home.hero} />
+  <Numbers numbers={home.numbers} />
+  <Services services={home.services} />
+  <About about={home.about} />
 </BaseLayout>

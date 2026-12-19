@@ -1,5 +1,7 @@
 ---
 import '../styles/main.scss';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
   title: string;
@@ -8,6 +10,7 @@ interface Props {
 }
 
 const { title, noindex = false } = Astro.props;
+const path = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -15,7 +18,10 @@ const { title, noindex = false } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Ata Umut Özsoy — software engineer. Portfolio and blog." />
+    <meta
+      name="description"
+      content="Ata Umut Özsoy — software engineer. Services, projects, posts and guides."
+    />
     <link
       rel="preload"
       href="/fonts/Inter-latin-var.woff2"
@@ -33,8 +39,10 @@ const { title, noindex = false } = Astro.props;
     <a class="skip-link" href="#main">
       Skip to content
     </a>
+    <SiteHeader path={path} />
     <main id="main" class="page" tabindex="-1">
       <slot />
     </main>
+    <SiteFooter path={path} />
   </body>
 </html>

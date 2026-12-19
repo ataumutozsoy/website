@@ -1,0 +1,90 @@
+---
+// The site header (spec 0006, R-4): home link, navigation of existing destinations, theme switch.
+// No menu script: the items wrap on narrow screens (UX-13, UX-33).
+import ThemeToggle from './ThemeToggle.astro';
+import { NAV } from '../data/navigation';
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="site-header__home" href="/" aria-current={path === '/' ? 'page' : undefined}>
+      Ata Umut Özsoy
+      <span class="site-header__dot" aria-hidden="true">
+        .
+      </span>
+    </a>
+    <nav class="site-header__nav" aria-label="Main">
+      <ul class="site-header__list">
+        {NAV.map((item) => (
+          <li>
+            <a class="site-header__link" href={item.href}>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style lang="scss">
+  @use '../styles/tokens' as *;
+
+  .site-header {
+    border-bottom: 1px solid $color-border;
+    background: $color-bg;
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-1 $space-2;
+    max-width: $max-width;
+    margin: 0 auto;
+    padding: $space-2;
+  }
+
+  .site-header__home {
+    margin-right: auto;
+    color: $color-text;
+    font-size: $font-size-h3;
+    font-weight: $font-weight-black;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .site-header__dot {
+    color: $color-accent;
+  }
+
+  .site-header__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1 $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__link {
+    display: inline-block;
+    padding: $space-1 * 0.5 0;
+    color: $color-muted;
+    font-weight: $font-weight-bold;
+    text-decoration: none;
+    transition: color 150ms ease-out;
+  }
+
+  .site-header__link:hover {
+    color: $color-text;
+    text-decoration: underline;
+  }
+</style>
