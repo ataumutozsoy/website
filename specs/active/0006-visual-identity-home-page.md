@@ -48,9 +48,17 @@ Deliberately not done here:
   3. **Services:** cards, one per service, each a title and a short description.
   4. **About:** a short text about the owner.
   5. **Footer:** owner name, the year, and the links that exist.
-  The text of each section is the owner's: [NEEDS CLARIFICATION: Give the hero headline and sentence, the primary call to action and where it leads, the 3–4 numbers with labels, the services (title + one or two sentences each) and the about text — or allow clearly marked placeholder text that a later content change replaces before launch.]
-- **R-6 — walking skeleton.** The API status line (spec 0001) leaves the home page.
-  [NEEDS CLARIFICATION: Where does the API/database status go, and what does the home page do when the API is down? Recommendation: move the status line to a new `/status` page that keeps spec 0001's behaviour (live status, 503 "temporarily unavailable" when the API is down) and move `infra/smoke.sh`'s checks there; the home page no longer calls the API and always renders. UX-8: the pattern changes because the home page becomes static content.]
+  The text of every section comes from one content file in the web app, not from the page
+  markup, so that spec 0008 can move it to the database and the admin panel without touching the
+  page. Until the owner writes the final text, the file holds draft text written for this spec,
+  and a backlog entry ("replace the draft home-page text before launch") keeps it visible. The
+  numbers band shows only the entries the file holds; with none it is left out, so no number is
+  invented.
+- **R-6 — status page.** The API status line (spec 0001) moves from `/` to a new `/status` page
+  that keeps spec 0001's behaviour: live API version, database state and schema version, and a
+  503 "temporarily unavailable" page when the API is down. `/` no longer calls the API and always
+  renders. The `stack-smoke` checks move to `/status`. UX-8: the pattern moves because the home
+  page becomes static content; the end-to-end web → API → database check is kept.
 - **R-7 — motion.** Motion is limited to short transitions (theme switch, hover and focus feedback).
   With `prefers-reduced-motion: reduce` they are instant (UX-35). Nothing autoplays (UX-49).
 - **R-8 — accessibility.** WCAG 2.2 AA on every changed page: one `h1`, landmarks, skip link,
@@ -74,24 +82,27 @@ Deliberately not done here:
   button with an accessible name and a pressed state.
 
 ## Constraints & out of scope
-- **Out of scope:** blog, guides, projects, the contact form and the contact data (later specs;
+- **Out of scope:** editing the text in the admin panel (0008), admin login (0007), blog, guides,
+  projects, the contact form and the contact data (later specs;
   contact data and the form are sensitive), a mobile menu script, animations beyond R-7, images
   other than optional decorative ones, a design file.
 - **Sensitive area:** none. The theme choice stays on the device and is not personal data.
 - **Speed.** The fast profile grows by no more than about 10 s (median of 3 runs), as in spec 0003.
-- **Split:** proposed none; one capability (the public home page with its visual identity).
+- **Split:** proposed 0006 visual identity + home page (content from a file) → 0007 admin login
+  (sensitive: authentication) → 0008 home-page text edited in the admin panel (sensitive:
+  migrations); kept as this order — owner, 2026-12-19.
 
 ## Acceptance criteria
 - [ ] AC-1 — The token file defines both themes with the roles in R-1, and the contrast test passes for every declared pair in both themes.
 - [ ] AC-2 — With no stored choice and a dark (or no) system preference, `/` renders in the dark theme; with a light system preference it renders in the light theme.
 - [ ] AC-3 — The theme control switches the theme, shows which one is active (visible label and `aria-pressed`), and the choice survives a reload on the same device; no cookie is set and no request is sent for it.
 - [ ] AC-4 — With JavaScript off, `/` shows all its content and navigation in the system-preference theme and shows no theme control.
-- [ ] AC-5 — `/` shows the header, hero (with one primary call to action), numbers band, services, about and footer, in that order, with the R-5 text.
+- [ ] AC-5 — `/` shows the header, hero (with one primary call to action), numbers band, services, about and footer, in that order, with the text from the content file; with no number entries the numbers band is not rendered.
 - [ ] AC-6 — The header's navigation lists only existing destinations and marks the current page.
 - [ ] AC-7 — The axe scan, the skip-link test and the contrast test pass for `/` in both themes; QA records the keyboard-only walk.
 - [ ] AC-8 — At 320 CSS px and at 200 % text zoom, `/` has no horizontal scrolling and no cut-off content (QA screenshots in both themes).
 - [ ] AC-9 — With `prefers-reduced-motion: reduce`, the theme switch and hover/focus feedback have no transition.
-- [ ] AC-10 — The R-6 decision holds: the status line is no longer on `/`, and the `stack-smoke` step checks the status where R-6 puts it.
+- [ ] AC-10 — `/` renders with the API stopped and holds no status line; `/status` shows the live status, shows database down when the database is stopped, and answers 503 "temporarily unavailable" with the API stopped — checked by `stack-smoke`.
 
 ## Definition of Done
 - [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
