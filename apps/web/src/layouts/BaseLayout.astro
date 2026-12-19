@@ -23,6 +23,9 @@ const { title, noindex = false } = Astro.props;
       type="font/woff2"
       crossorigin
     />
+    <!-- Theme scripts (spec 0006, R-3): same-origin classic scripts, never bundled or inlined. -->
+    <script is:inline src="/theme-init.js"></script>
+    <script is:inline defer src="/theme-toggle.js"></script>
     {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
   </head>
