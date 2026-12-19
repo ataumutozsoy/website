@@ -1,6 +1,6 @@
 # Spec 0006 — Visual identity and home page
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0006-plan.md`
 - Self-critique: done
