@@ -17,7 +17,9 @@ Joel Parker Henderson (2024-01-01). The book is cited, not stored in the repo. T
 rules are bound to **WCAG 2.2 Level AA**.
 
 **Design source.** There is no design file. The visual source of truth is the token file
-`apps/web/src/styles/_tokens.scss` plus this guide. A design file that comes later is linked from
+`apps/web/src/styles/_tokens.scss` plus this guide. The token file defines two themes, dark (the
+default) and light, as palette maps of role colours; only its `theme-properties` mixin writes them
+as `--color-<role>` custom properties, and components use the `$color-<role>` tokens. A design file that comes later is linked from
 a spec as a fixed version (ANEW-0008), and it does not override a rule here without a spec change.
 
 ## How each segment uses it
