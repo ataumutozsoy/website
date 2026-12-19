@@ -3,7 +3,7 @@
 - Status: Draft
 - Mode: lite
 - Plan: `specs/plans/0006-plan.md`
-- Self-critique: pending
+- Self-critique: done
 
 ## Intent
 The owner wants the site to feel like a bold, modern security-company website, taking the mood of
@@ -28,7 +28,8 @@ Deliberately not done here:
 ## Requirements
 - **R-1 — tokens.** The token file defines a dark and a light theme: background, surface, raised
   surface, border, text, muted text, accent and accent-on-accent colours for each. The accent is
-  the owner's own red, distinct from CrowdStrike's. Every text and control pair is declared in the
+  the owner's own red, visibly distinct from CrowdStrike's; the plan proposes the exact value and
+  the owner confirms it on the ship screenshots. Every text and control pair is declared in the
   contrast pairs and meets WCAG 2.2 AA in both themes (UX-14, UX-15).
 - **R-2 — type scale.** One self-hosted family (Inter, as today) with a display scale: the hero
   headline is much larger than section headings, which are larger than body text. Body text stays
@@ -38,12 +39,16 @@ Deliberately not done here:
   before on this device. A visible theme control in the header switches between the two, says
   which theme is active, and its choice is remembered on the device only (no cookie, nothing sent
   to a server). Without JavaScript the system preference applies and the control is not shown.
+  A visitor whose stored choice is light never sees a dark first paint: the theme is set before
+  the page is first drawn.
 - **R-4 — header.** A header on every page with the owner's name as the home link, the navigation
   and the theme control. The navigation holds only destinations that exist; later specs add theirs.
-  The current page is marked (UX-1). On narrow screens the header stays usable without a menu
+  The current page is marked (UX-1). Until other pages exist the navigation holds Services and
+  About (anchors on the home page); `/status` is linked from the footer only. On narrow screens the header stays usable without a menu
   script; the content reflows at 320 CSS px (UX-13).
 - **R-5 — home page sections**, in this order:
   1. **Hero:** headline, one sentence on who the owner is, one primary call to action (UX-6).
+     Until a contact page exists the call to action is "See what I offer" and leads to Services.
   2. **Numbers band:** three or four true facts as large numbers with labels.
   3. **Services:** cards, one per service, each a title and a short description.
   4. **About:** a short text about the owner.
@@ -57,7 +62,8 @@ Deliberately not done here:
 - **R-6 — status page.** The API status line (spec 0001) moves from `/` to a new `/status` page
   that keeps spec 0001's behaviour: live API version, database state and schema version, and a
   503 "temporarily unavailable" page when the API is down. `/` no longer calls the API and always
-  renders. The `stack-smoke` checks move to `/status`. UX-8: the pattern moves because the home
+  renders. `/status` uses the new header and footer, has its own title and is closed to search
+  engines (`noindex`). The `stack-smoke` checks move to `/status`. UX-8: the pattern moves because the home
   page becomes static content; the end-to-end web → API → database check is kept.
 - **R-7 — motion.** Motion is limited to short transitions (theme switch, hover and focus feedback).
   With `prefers-reduced-motion: reduce` they are instant (UX-35). Nothing autoplays (UX-49).
@@ -103,6 +109,7 @@ Deliberately not done here:
 - [ ] AC-8 — At 320 CSS px and at 200 % text zoom, `/` has no horizontal scrolling and no cut-off content (QA screenshots in both themes).
 - [ ] AC-9 — With `prefers-reduced-motion: reduce`, the theme switch and hover/focus feedback have no transition.
 - [ ] AC-10 — `/` renders with the API stopped and holds no status line; `/status` shows the live status, shows database down when the database is stopped, and answers 503 "temporarily unavailable" with the API stopped — checked by `stack-smoke`.
+- [ ] AC-11 — With a stored light choice, the first paint of `/` is already light (no dark flash), shown by the server HTML plus the head script and a screenshot taken at first paint.
 
 ## Definition of Done
 - [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
