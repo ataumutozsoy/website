@@ -29,6 +29,12 @@
     show();
   });
 
+  // With no stored choice the page follows the system theme; keep the switch in step with it.
+  if (window.matchMedia) {
+    const system = window.matchMedia('(prefers-color-scheme: light)');
+    if (system.addEventListener) system.addEventListener('change', show);
+  }
+
   show();
   button.hidden = false;
 })();

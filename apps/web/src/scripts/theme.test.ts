@@ -31,10 +31,23 @@ function page({ stored, systemLight = false, brokenStorage = false }: Setup = {}
       },
     });
   }
+  // One live query object per media query, so a test can change the system theme and fire
+  // its change listeners (review round 1, L-1).
+  let light = systemLight;
+  const listeners: (() => void)[] = [];
   window.matchMedia = ((query: string) => ({
-    matches: query === '(prefers-color-scheme: light)' && systemLight,
+    get matches() {
+      return query === '(prefers-color-scheme: light)' && light;
+    },
     media: query,
+    addEventListener: (type: string, listener: () => void) => {
+      if (type === 'change' && query === '(prefers-color-scheme: light)') listeners.push(listener);
+    },
   })) as unknown as typeof window.matchMedia;
+  const setSystemLight = (value: boolean) => {
+    light = value;
+    listeners.forEach((listener) => listener());
+  };
   const fetch = vi.fn();
   window.fetch = fetch;
   const run = (code: string) => window.eval(code);
@@ -50,7 +63,7 @@ function page({ stored, systemLight = false, brokenStorage = false }: Setup = {}
     copy.querySelectorAll('[aria-hidden="true"]').forEach((el) => el.remove());
     return copy.textContent?.replace(/\s+/g, ' ').trim();
   };
-  return { window, run, html, button, name, fetch };
+  return { window, run, html, button, name, fetch, setSystemLight };
 }
 
 describe('theme-init.js sets the chosen theme before first paint (spec 0006, AC-11, AC-2)', () => {
@@ -112,6 +125,25 @@ describe('the toggle (spec 0006, AC-3)', () => {
     expect(p.html.getAttribute('data-theme')).toBe('dark');
     expect(p.button().getAttribute('aria-pressed')).toBe('false');
     expect(p.window.localStorage.getItem('theme')).toBe('dark');
+  });
+
+  it('follows a system theme change while nothing is chosen (review round 1, L-1)', () => {
+    const p = page();
+    p.run(INIT);
+    p.run(TOGGLE);
+    expect(p.button().getAttribute('aria-pressed')).toBe('false');
+    p.setSystemLight(true);
+    expect(p.button().getAttribute('aria-pressed')).toBe('true');
+    p.setSystemLight(false);
+    expect(p.button().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('keeps showing a stored choice when the system theme changes', () => {
+    const p = page({ stored: 'dark' });
+    p.run(INIT);
+    p.run(TOGGLE);
+    p.setSystemLight(true);
+    expect(p.button().getAttribute('aria-pressed')).toBe('false');
   });
 
   it('the choice survives a reload on the same device', () => {
