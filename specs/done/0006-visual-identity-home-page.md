@@ -1,6 +1,6 @@
 # Spec 0006 — Visual identity and home page
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0006-plan.md`
 - Self-critique: done
@@ -99,24 +99,24 @@ Deliberately not done here:
   migrations); kept as this order — owner, 2026-12-19.
 
 ## Acceptance criteria
-- [ ] AC-1 — The token file defines both themes with the roles in R-1, and the contrast test passes for every declared pair in both themes.
-- [ ] AC-2 — With no stored choice and a dark (or no) system preference, `/` renders in the dark theme; with a light system preference it renders in the light theme.
-- [ ] AC-3 — The theme control switches the theme, shows which one is active (visible label and `aria-pressed`), and the choice survives a reload on the same device; no cookie is set and no request is sent for it.
-- [ ] AC-4 — With JavaScript off, `/` shows all its content and navigation in the system-preference theme and shows no theme control.
-- [ ] AC-5 — `/` shows the header, hero (with one primary call to action), numbers band, services, about and footer, in that order, with the text from the content file; with no number entries the numbers band is not rendered.
-- [ ] AC-6 — The header's navigation lists only existing destinations and marks the current page.
-- [ ] AC-7 — The axe scan, the skip-link test and the contrast test pass for `/` in both themes; QA records the keyboard-only walk.
-- [ ] AC-8 — At 320 CSS px and at 200 % text zoom, `/` has no horizontal scrolling and no cut-off content (QA screenshots in both themes).
-- [ ] AC-9 — With `prefers-reduced-motion: reduce`, the theme switch and hover/focus feedback have no transition.
-- [ ] AC-10 — `/` renders with the API stopped and holds no status line; `/status` shows the live status, shows database down when the database is stopped, and answers 503 "temporarily unavailable" with the API stopped — checked by `stack-smoke`.
-- [ ] AC-11 — With a stored light choice, the first paint of `/` is already light (no dark flash), shown by the server HTML plus the head script and a screenshot taken at first paint.
+- [x] AC-1 — The token file defines both themes with the roles in R-1, and the contrast test passes for every declared pair in both themes.
+- [x] AC-2 — With no stored choice and a dark (or no) system preference, `/` renders in the dark theme; with a light system preference it renders in the light theme.
+- [x] AC-3 — The theme control switches the theme, shows which one is active (visible label and `aria-pressed`), and the choice survives a reload on the same device; no cookie is set and no request is sent for it.
+- [x] AC-4 — With JavaScript off, `/` shows all its content and navigation in the system-preference theme and shows no theme control.
+- [x] AC-5 — `/` shows the header, hero (with one primary call to action), numbers band, services, about and footer, in that order, with the text from the content file; with no number entries the numbers band is not rendered.
+- [x] AC-6 — The header's navigation lists only existing destinations and marks the current page.
+- [x] AC-7 — The axe scan, the skip-link test and the contrast test pass for `/` in both themes; QA records the keyboard-only walk.
+- [x] AC-8 — At 320 CSS px and at 200 % text zoom, `/` has no horizontal scrolling and no cut-off content (QA screenshots in both themes).
+- [x] AC-9 — With `prefers-reduced-motion: reduce`, the theme switch and hover/focus feedback have no transition.
+- [x] AC-10 — `/` renders with the API stopped and holds no status line; `/status` shows the live status, shows database down when the database is stopped, and answers 503 "temporarily unavailable" with the API stopped — checked by `stack-smoke`.
+- [x] AC-11 — With a stored light choice, the first paint of `/` is already light (no dark flash), shown by the server HTML plus the head script and a screenshot taken at first paint.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
