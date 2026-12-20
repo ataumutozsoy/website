@@ -14,16 +14,56 @@
   box-sizing: border-box;
 }
 
+// Themes (spec 0006, R-3): dark by default; light when the system asks for it and the visitor has
+// not chosen dark, or when the visitor chose light. theme-init.js sets data-theme before first paint.
+:root {
+  @include theme-properties($palette-dark, dark);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    @include theme-properties($palette-light, light);
+  }
+}
+
+:root[data-theme='light'] {
+  @include theme-properties($palette-light, light);
+}
+
 html {
   background: $color-bg;
   color: $color-text;
   font-family: $font-sans;
-  line-height: 1.5;
+  font-size: 100%;
+  line-height: $line-height-body;
+}
+
+// `hidden` always wins over a component's display rule (spec 0006, plan check round 1, L-5).
+[hidden] {
+  display: none !important;
+}
+
+// Short feedback transitions only (R-7); none at all with reduced motion (UX-35, AC-9).
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 body {
-  margin: 0;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+  margin: 0;
+  font-size: $font-size-body;
+}
+
+main {
+  flex: 1;
+  width: 100%;
 }
 
 // Skip link (UX-23): hidden until it has keyboard focus, then shown top-left. No transition (UX-35).
@@ -45,7 +85,7 @@ body {
   padding: $space-1 $space-2;
   overflow: visible;
   clip-path: none;
-  border-radius: $space-1;
+  border-radius: $radius-1;
   background: $color-surface;
   color: $color-accent;
   outline: 2px solid $color-accent;
@@ -53,31 +93,29 @@ body {
 }
 
 .page {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   max-width: $max-width;
-  min-height: 100vh;
   margin: 0 auto;
-  padding: $space-8 $space-2;
+  padding: 0 $space-2 $space-8;
 }
 
-.hero__title {
-  margin: 0 0 $space-1;
-  font-size: clamp(2.5rem, 8vw, 5rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+.page:focus {
+  outline: none;
 }
 
-.hero__tagline {
-  margin: 0 0 $space-4;
-  color: $color-muted;
-  font-size: 1.25rem;
+// One visible focus style for every control (UX-11, UX-15).
+:focus-visible {
+  outline: 2px solid $color-accent;
+  outline-offset: 2px;
 }
 
-.hero__accent {
+a {
   color: $color-accent;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 .status {
@@ -86,13 +124,13 @@ body {
   gap: $space-1 $space-2;
   margin: 0;
   color: $color-muted;
-  font-size: 0.875rem;
+  font-size: $font-size-small;
   font-variant-numeric: tabular-nums;
 }
 
 .status__item {
   padding: $space-1 * 0.5 $space-1 * 1.5;
-  border-radius: 999px;
+  border-radius: $radius-pill;
   background: $color-surface;
 }
 

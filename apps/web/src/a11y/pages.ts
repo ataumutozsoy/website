@@ -3,6 +3,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import Index from '../pages/index.astro';
+import Status from '../pages/status.astro';
 
 export interface PageState {
   /** The state's name, as the page's spec lists it. */
@@ -18,6 +19,17 @@ export interface ScannedPage {
   states: PageState[];
 }
 
+const statusStates = (): PageState[] => [
+  { name: 'status shown', fetch: async () => Response.json(health('UP')) },
+  { name: 'database down', fetch: async () => Response.json(health('DOWN'), { status: 503 }) },
+  {
+    name: 'temporarily unavailable',
+    fetch: async () => {
+      throw new TypeError('fetch failed');
+    },
+  },
+];
+
 const health = (db: 'UP' | 'DOWN') => ({
   status: db,
   components: {
@@ -27,19 +39,16 @@ const health = (db: 'UP' | 'DOWN') => ({
 });
 
 export const PAGES: ScannedPage[] = [
+  { route: 'status', component: Status, states: statusStates() },
   {
     route: 'index',
     component: Index,
+    // The home page calls no API (spec 0006, R-6): one state, with a fetch that would fail.
     states: [
-      { name: 'status shown', fetch: async () => Response.json(health('UP')) },
       {
-        name: 'database down',
-        fetch: async () => Response.json(health('DOWN'), { status: 503 }),
-      },
-      {
-        name: 'temporarily unavailable',
+        name: 'home',
         fetch: async () => {
-          throw new TypeError('fetch failed');
+          throw new TypeError('the home page must not call the API');
         },
       },
     ],

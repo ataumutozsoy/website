@@ -1,0 +1,57 @@
+---
+// Numbers band (spec 0006, R-5.2): true facts only. With no entries nothing is rendered.
+import type { HomeNumber } from '../../data/home';
+
+interface Props {
+  numbers: HomeNumber[];
+}
+
+const { numbers } = Astro.props;
+---
+
+{numbers.length > 0 && (
+  <section class="numbers" data-testid="numbers" aria-label="In numbers">
+    <ul class="numbers__list">
+      {numbers.map((n) => (
+        <li class="numbers__item">
+          <span class="numbers__value">{n.value}</span>
+          <span class="numbers__label">{n.label}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  .numbers {
+    padding: $space-4 0;
+    border-block: 1px solid $color-border;
+  }
+
+  .numbers__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: $space-4;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .numbers__item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .numbers__value {
+    color: $color-accent;
+    font-size: $font-size-h1;
+    font-weight: $font-weight-black;
+    line-height: $line-height-tight;
+  }
+
+  .numbers__label {
+    color: $color-muted;
+  }
+</style>

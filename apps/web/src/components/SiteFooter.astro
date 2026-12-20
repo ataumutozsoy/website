@@ -1,0 +1,79 @@
+---
+// The site footer (spec 0006, R-5): owner name, year and the links that exist. /status is linked
+// here only (R-4) and marked as the current page on /status (UX-1).
+import { FOOTER_NAV } from '../data/navigation';
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <p class="site-footer__owner">© {year} Ata Umut Özsoy</p>
+    <nav aria-label="Footer">
+      <ul class="site-footer__list">
+        {FOOTER_NAV.map((item) => (
+          <li>
+            <a
+              class="site-footer__link"
+              href={item.href}
+              aria-current={path === item.href ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style lang="scss">
+  @use '../styles/tokens' as *;
+
+  .site-footer {
+    border-top: 1px solid $color-border;
+    background: $color-surface;
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-2;
+    max-width: $max-width;
+    margin: 0 auto;
+    padding: $space-4 $space-2;
+  }
+
+  .site-footer__owner {
+    margin: 0;
+    color: $color-muted;
+    font-size: $font-size-small;
+  }
+
+  .site-footer__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1 $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-footer__link {
+    display: inline-block;
+    padding: $space-1 * 0.5 0;
+    color: $color-text;
+    font-size: $font-size-small;
+  }
+
+  .site-footer__link[aria-current='page'] {
+    color: $color-accent;
+  }
+</style>

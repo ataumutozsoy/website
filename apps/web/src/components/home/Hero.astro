@@ -1,0 +1,59 @@
+---
+// Home hero (spec 0006, R-5.1): headline, one sentence, one primary call to action (UX-6).
+import type { HomeContent } from '../../data/home';
+
+interface Props {
+  hero: HomeContent['hero'];
+}
+
+const { hero } = Astro.props;
+---
+
+<section class="hero" data-testid="hero" aria-labelledby="hero-title">
+  <h1 class="hero__title" id="hero-title">
+    {hero.headline}
+  </h1>
+  <p class="hero__lead">{hero.lead}</p>
+  <a class="hero__cta" href={hero.cta.href} data-testid="primary-cta">
+    {hero.cta.label}
+  </a>
+</section>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  .hero {
+    padding: $space-8 0;
+  }
+
+  .hero__title {
+    max-width: 14ch;
+    margin: 0 0 $space-2;
+    font-size: $font-size-display;
+    font-weight: $font-weight-black;
+    letter-spacing: -0.03em;
+    line-height: $line-height-tight;
+  }
+
+  .hero__lead {
+    max-width: 40rem;
+    margin: 0 0 $space-4;
+    color: $color-muted;
+    font-size: $font-size-lead;
+  }
+
+  .hero__cta {
+    display: inline-block;
+    padding: $space-1 * 1.5 $space-4;
+    border-radius: $radius-pill;
+    background: $color-accent;
+    color: $color-on-accent;
+    font-weight: $font-weight-bold;
+    text-decoration: none;
+    transition: transform 150ms ease-out;
+  }
+
+  .hero__cta:hover {
+    transform: translateY(-2px);
+  }
+</style>

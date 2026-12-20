@@ -1,0 +1,79 @@
+---
+// Services (spec 0006, R-5.3): one card per service.
+import type { HomeContent } from '../../data/home';
+
+interface Props {
+  services: HomeContent['services'];
+}
+
+const { services } = Astro.props;
+---
+
+<section class="services" id="services" data-testid="services" aria-labelledby="services-title">
+  <h2 class="services__title" id="services-title">
+    {services.heading}
+  </h2>
+  <p class="services__intro">{services.intro}</p>
+  <ul class="services__list">
+    {services.items.map((item) => (
+      <li class="services__card">
+        <h3 class="services__card-title">{item.title}</h3>
+        <p class="services__card-text">{item.description}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  .services {
+    padding: $space-8 0;
+  }
+
+  .services__title {
+    margin: 0 0 $space-1;
+    font-size: $font-size-h2;
+    font-weight: $font-weight-black;
+    line-height: $line-height-tight;
+  }
+
+  .services__intro {
+    max-width: 40rem;
+    margin: 0 0 $space-4;
+    color: $color-muted;
+  }
+
+  .services__list {
+    display: grid;
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (width >= 40rem) {
+    .services__list {
+      grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    }
+  }
+
+  .services__card {
+    padding: $space-4 $space-2;
+    border: 1px solid $color-border;
+    border-top: 4px solid $color-accent;
+    border-radius: $radius-1;
+    background: $color-surface;
+  }
+
+  .services__card-title {
+    margin: 0 0 $space-1;
+    font-size: $font-size-h3;
+    font-weight: $font-weight-bold;
+  }
+
+  .services__card-text {
+    margin: 0;
+    color: $color-muted;
+  }
+</style>

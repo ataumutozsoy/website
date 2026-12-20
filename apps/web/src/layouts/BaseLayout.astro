@@ -1,11 +1,16 @@
 ---
 import '../styles/main.scss';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
   title: string;
+  /** Keeps the page out of search engines (spec 0006, R-6). */
+  noindex?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, noindex = false } = Astro.props;
+const path = Astro.url.pathname;
 ---
 
 <!doctype html>
@@ -13,7 +18,10 @@ const { title } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Ata Umut Özsoy — software engineer. Portfolio and blog." />
+    <meta
+      name="description"
+      content="Ata Umut Özsoy — software engineer. Services, projects, posts and guides."
+    />
     <link
       rel="preload"
       href="/fonts/Inter-latin-var.woff2"
@@ -21,14 +29,20 @@ const { title } = Astro.props;
       type="font/woff2"
       crossorigin
     />
+    <!-- Theme scripts (spec 0006, R-3): same-origin classic scripts, never bundled or inlined. -->
+    <script is:inline src="/theme-init.js"></script>
+    <script is:inline defer src="/theme-toggle.js"></script>
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{title}</title>
   </head>
   <body>
     <a class="skip-link" href="#main">
       Skip to content
     </a>
+    <SiteHeader path={path} />
     <main id="main" class="page" tabindex="-1">
       <slot />
     </main>
+    <SiteFooter path={path} />
   </body>
 </html>

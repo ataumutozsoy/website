@@ -1,0 +1,36 @@
+---
+// Live API and database status (spec 0001, moved here from the home page by spec 0006, R-6).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import StatusLine from '../components/StatusLine.astro';
+import Unavailable from '../components/Unavailable.astro';
+import { getSiteStatus } from '../lib/api-status';
+
+const status = await getSiteStatus();
+if (status.kind === 'unavailable') {
+  Astro.response.status = 503;
+  Astro.response.headers.set('Retry-After', '60');
+}
+---
+
+<BaseLayout title="Site status" noindex>
+  {status.kind === 'ok' ? (
+    <section class="site-status">
+      <h1 class="site-status__title">Site status</h1>
+      <StatusLine
+        apiVersion={status.apiVersion}
+        database={status.database}
+        schemaVersion={status.schemaVersion}
+      />
+    </section>
+  ) : (
+    <Unavailable />
+  )}
+</BaseLayout>
+
+<style lang="scss">
+  @use '../styles/tokens' as *;
+
+  .site-status__title {
+    margin: 0 0 $space-2;
+  }
+</style>

@@ -5,16 +5,34 @@ import { CONTRAST_PAIRS, type ContrastPair, type PairKind } from './contrast-pai
 // WCAG 2.2 AA thresholds (spec 0003, Requirement 3; docs/design.md UX-14, UX-15).
 const THRESHOLD: Record<PairKind, number> = { text: 4.5, 'large-text': 3, 'non-text': 3 };
 
-/** `$color-*: #hex;` declarations from the token file. */
-export function readColorTokens(scss: string): Record<string, string> {
-  const tokens: Record<string, string> = {};
-  for (const m of scss.matchAll(
-    /^\$(color-[a-z0-9-]+):\s*(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))\s*;/gm,
-  )) {
-    const [, name, value] = m;
-    if (name && value) tokens[name] = value;
+/**
+ * The theme palettes of the token file (spec 0006, R-1): `$palette-<theme>: (role: #hex, …);`.
+ * Each role is returned as `color-<role>`; an entry whose value is not a 3- or 6-digit hex is left
+ * out, so a pair that uses it fails as "not found" and never passes.
+ */
+export function readPalettes(scss: string): Record<string, Record<string, string>> {
+  const palettes: Record<string, Record<string, string>> = {};
+  for (const block of scss.matchAll(/^\$palette-([a-z0-9-]+):\s*\(([^)]*)\);/gm)) {
+    const [, theme, body] = block;
+    if (!theme || body === undefined) continue;
+    const tokens: Record<string, string> = {};
+    for (const m of body.matchAll(
+      /^\s*([a-z0-9-]+):\s*(#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3}))\s*,?\s*$/gm,
+    )) {
+      const [, role, value] = m;
+      if (role && value) tokens[`color-${role}`] = value;
+    }
+    palettes[theme] = tokens;
   }
-  return tokens;
+  return palettes;
+}
+
+/** Roles that one palette has and another lacks: both themes must define every role. */
+export function missingRoles(palettes: Record<string, Record<string, string>>): string[] {
+  const all = new Set(Object.values(palettes).flatMap((p) => Object.keys(p)));
+  return Object.entries(palettes).flatMap(([theme, p]) =>
+    [...all].filter((role) => !(role in p)).map((role) => `${theme}: ${role} is missing`),
+  );
 }
 
 function luminance(hex: string): number {
@@ -47,12 +65,20 @@ export function contrastFailures(pairs: ContrastPair[], tokens: Record<string, s
   });
 }
 
-const tokens = readColorTokens(readFileSync(new URL('./_tokens.scss', import.meta.url), 'utf8'));
+const palettes = readPalettes(readFileSync(new URL('./_tokens.scss', import.meta.url), 'utf8'));
+const tokens = palettes['dark'] ?? {};
 
-describe('declared colour pairings meet WCAG 2.2 AA (spec 0003, AC-4)', () => {
-  it('every pairing meets its threshold', () => {
-    expect(contrastFailures(CONTRAST_PAIRS, tokens)).toEqual([]);
+describe('declared colour pairings meet WCAG 2.2 AA in both themes (spec 0003 AC-4; spec 0006 AC-1)', () => {
+  it('the token file defines a dark and a light palette with the same roles', () => {
+    expect(Object.keys(palettes).sort()).toEqual(['dark', 'light']);
+    expect(missingRoles(palettes)).toEqual([]);
   });
+
+  for (const theme of ['dark', 'light']) {
+    it(`every pairing meets its threshold in the ${theme} theme`, () => {
+      expect(contrastFailures(CONTRAST_PAIRS, palettes[theme] ?? {})).toEqual([]);
+    });
+  }
 });
 
 describe('the contrast check (spec 0003, AC-5)', () => {
@@ -79,9 +105,20 @@ describe('the contrast check (spec 0003, AC-5)', () => {
     expect(contrastFailures([{ fg: 'color-a', bg: 'color-b', kind: 'text', use: 'x' }], t)).toEqual(
       ['color-a on color-b: ratio could not be computed (UX-14)'],
     );
-    expect(readColorTokens('$color-a: #abcd;\n$color-b: #abcdef;\n')).toEqual({
-      'color-b': '#abcdef',
+    expect(readPalettes('$palette-dark: (\n  a: #abcd,\n  b: #abcdef,\n);\n')).toEqual({
+      dark: { 'color-b': '#abcdef' },
     });
+  });
+
+  it('fails a role that one theme lacks (spec 0006, plan check round 2, L-2)', () => {
+    const p = {
+      dark: { 'color-a': '#000000', 'color-b': '#ffffff' },
+      light: { 'color-a': '#000000' },
+    };
+    expect(missingRoles(p)).toEqual(['light: color-b is missing']);
+    expect(
+      contrastFailures([{ fg: 'color-a', bg: 'color-b', kind: 'text', use: 'x' }], p.light),
+    ).toEqual(['color-a on color-b: token not found in _tokens.scss']);
   });
 
   it('applies 3:1 to large text and non-text', () => {
