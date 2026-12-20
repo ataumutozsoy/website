@@ -121,8 +121,8 @@ Deliberately not done here:
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 0 after approval (split into 0006 → 0008 and four self-critique gaps folded before approval) |
+| Fix rounds | 1 (review round 1: L-1, L-2, L-3, I-1) |
+| Review findings: real / noise / deferred | 4 / 3 / 1 (review round 1: 4 / 1 / 0; VERIFY round 1: 0 / 2 / 1 → B-13; plan check rounds 1–3 fixed in the plan, A-1 and A-2) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | — (not deployed yet) |
