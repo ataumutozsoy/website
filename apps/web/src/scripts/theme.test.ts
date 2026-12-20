@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { JSDOM } from 'jsdom';
 import { describe, expect, it, vi } from 'vitest';
+import ThemeToggle from '../components/ThemeToggle.astro';
 
 // The theme scripts of public/ (spec 0006, R-3), run in a jsdom window the way a browser runs them.
 const read = (name: string) =>
@@ -8,8 +10,9 @@ const read = (name: string) =>
 const INIT = read('theme-init.js');
 const TOGGLE = read('theme-toggle.js');
 
-const BUTTON = `<button type="button" data-theme-toggle aria-pressed="false" hidden>
-  <span aria-hidden="true">●</span><span>Light theme</span></button>`;
+// The button as ThemeToggle.astro renders it, so the scripts run against the markup that ships
+// (review round 1, L-3).
+const BUTTON = await (await AstroContainer.create()).renderToString(ThemeToggle);
 
 interface Setup {
   stored?: string | undefined;
@@ -95,6 +98,14 @@ describe('theme-init.js sets the chosen theme before first paint (spec 0006, AC-
 });
 
 describe('the toggle (spec 0006, AC-3)', () => {
+  it('ships unpressed and hidden, named "Light theme" by its visible label (UX-18)', () => {
+    const p = page();
+    expect(p.button().getAttribute('type')).toBe('button');
+    expect(p.button().getAttribute('aria-pressed')).toBe('false');
+    expect(p.button().hidden).toBe(true);
+    expect(p.name()).toBe('Light theme');
+  });
+
   it('is shown once its script runs', () => {
     const p = page();
     expect(p.button().hidden).toBe(true);
