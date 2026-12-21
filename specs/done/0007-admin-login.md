@@ -1,6 +1,6 @@
 # Spec 0007 — Admin sign-in
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0007-plan.md`
 - Self-critique: done
@@ -131,26 +131,26 @@ the UI, a public link to the admin area, "remember me", and more than one admin.
   - visitor accounts.
 
 ## Acceptance criteria
-- [ ] AC-1 — On a start with no admin stored, the configured username and password create the admin: sign-in works with them, and the stored password is an Argon2id hash, never the plain text. With either setting missing and no admin stored, or a configured password shorter than 16 characters, the API does not start and the log names the missing setting or the rule without any value.
-- [ ] AC-2 — When the configured password or username changes, the next start replaces the stored one: the old credentials stop working, the new ones work, and sessions from before the restart are no longer valid.
-- [ ] AC-3 — Correct credentials open the admin home with "Signed in as <username>" and a Sign out button. The session cookie is `HttpOnly`, `Secure` and `SameSite=Strict`, and the session identifier differs from any issued before sign-in.
-- [ ] AC-4 — An unknown username and a wrong password get the same message and the same status. The unknown-username path still runs a password hash check, so the two take comparable time (measured as no systematic gap over repeated attempts). An empty username or password, a username over 64 characters or a password over 128 characters is refused on its field without a credential check or hashing. A sign-in request carrying a "return to" address still lands on the admin home.
-- [ ] AC-5 — The 6th failed attempt from one IP within 15 minutes, and every attempt after it until the window passes, gets "Too many attempts" with the minutes left (429 with `Retry-After`), even with correct credentials. Another IP can still sign in, and a success clears the count. A client-sent forwarding header does not change which address is counted.
-- [ ] AC-6 — Without a valid session, every admin page goes to the sign-in page with no admin content in the response, and every `/api/admin/**` request gets 401. A state-changing admin request without a valid CSRF token gets 403, even with a valid session, and that includes sign-in and sign-out.
-- [ ] AC-7 — A session ends after 30 minutes idle and after 8 hours absolute: the next admin page goes to the sign-in page with "Your session has ended. Sign in again." A session that is still valid survives an API restart. Ended and expired sessions are gone from storage within an hour.
-- [ ] AC-8 — Sign out ends the session on the server: the old cookie is refused afterwards. The sign-in page shows "You have signed out." Admin pages carry headers that stop browser and proxy caching (`Cache-Control: no-store`).
-- [ ] AC-9 — Admin pages and `/api/admin/**` responses send `X-Robots-Tag: noindex`. No public page links to `/admin`. Admin API errors are Problem Details with no stack trace or internals.
-- [ ] AC-10 — With the API unreachable, the sign-in page shows "Sign-in is temporarily unavailable. Try again later." and `/admin` does not show the admin home.
-- [ ] AC-11 — The sign-in page and the admin home pass the axe scan, the skip-link test and keyboard-only sign-in and sign-out, in both themes. Inputs carry their `autocomplete` values, field errors are linked to their inputs, the page-level message takes focus, and the form signs in with JavaScript off.
-- [ ] AC-12 — A visitor who is already signed in and opens the sign-in page goes to the admin home.
-- [ ] AC-13 — Each sign-in success, failure and block writes one log line with time, client address and outcome; no log line holds the password, and a failure's line holds no username.
+- [x] AC-1 — On a start with no admin stored, the configured username and password create the admin: sign-in works with them, and the stored password is an Argon2id hash, never the plain text. With either setting missing and no admin stored, or a configured password shorter than 16 characters, the API does not start and the log names the missing setting or the rule without any value.
+- [x] AC-2 — When the configured password or username changes, the next start replaces the stored one: the old credentials stop working, the new ones work, and sessions from before the restart are no longer valid.
+- [x] AC-3 — Correct credentials open the admin home with "Signed in as <username>" and a Sign out button. The session cookie is `HttpOnly`, `Secure` and `SameSite=Strict`, and the session identifier differs from any issued before sign-in.
+- [x] AC-4 — An unknown username and a wrong password get the same message and the same status. The unknown-username path still runs a password hash check, so the two take comparable time (measured as no systematic gap over repeated attempts). An empty username or password, a username over 64 characters or a password over 128 characters is refused on its field without a credential check or hashing. A sign-in request carrying a "return to" address still lands on the admin home.
+- [x] AC-5 — The 6th failed attempt from one IP within 15 minutes, and every attempt after it until the window passes, gets "Too many attempts" with the minutes left (429 with `Retry-After`), even with correct credentials. Another IP can still sign in, and a success clears the count. A client-sent forwarding header does not change which address is counted.
+- [x] AC-6 — Without a valid session, every admin page goes to the sign-in page with no admin content in the response, and every `/api/admin/**` request gets 401. A state-changing admin request without a valid CSRF token gets 403, even with a valid session, and that includes sign-in and sign-out.
+- [x] AC-7 — A session ends after 30 minutes idle and after 8 hours absolute: the next admin page goes to the sign-in page with "Your session has ended. Sign in again." A session that is still valid survives an API restart. Ended and expired sessions are gone from storage within an hour.
+- [x] AC-8 — Sign out ends the session on the server: the old cookie is refused afterwards. The sign-in page shows "You have signed out." Admin pages carry headers that stop browser and proxy caching (`Cache-Control: no-store`).
+- [x] AC-9 — Admin pages and `/api/admin/**` responses send `X-Robots-Tag: noindex`. No public page links to `/admin`. Admin API errors are Problem Details with no stack trace or internals.
+- [x] AC-10 — With the API unreachable, the sign-in page shows "Sign-in is temporarily unavailable. Try again later." and `/admin` does not show the admin home.
+- [x] AC-11 — The sign-in page and the admin home pass the axe scan, the skip-link test and keyboard-only sign-in and sign-out, in both themes. Inputs carry their `autocomplete` values, field errors are linked to their inputs, the page-level message takes focus, and the form signs in with JavaScript off.
+- [x] AC-12 — A visitor who is already signed in and opens the sign-in page goes to the admin home.
+- [x] AC-13 — Each sign-in success, failure and block writes one log line with time, client address and outcome; no log line holds the password, and a failure's line holds no username.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
