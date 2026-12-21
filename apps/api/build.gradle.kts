@@ -61,6 +61,8 @@ val integrationTest by tasks.registering(Test::class) {
     useJUnitPlatform()
     filter { includeTestsMatching("*IT") }
     shouldRunAfter(tasks.test)
+    // AuthIT prints the AC-4 timing medians on stderr for Build evidence (spec 0007, R-03).
+    testLogging { quiet { events("failed", "standard_error") } }
 }
 
 tasks.withType<Test>().configureEach {

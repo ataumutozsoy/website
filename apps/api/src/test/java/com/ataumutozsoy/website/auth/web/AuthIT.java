@@ -266,7 +266,10 @@ class AuthIT {
 
     double a = median(wrongPassword);
     double b = median(unknownUser);
-    System.out.printf("AC-4 timing medians: wrong password %.1f ms, unknown user %.1f ms%n", a, b);
+    // On stderr, which quiet Gradle runs still show: Build evidence keeps the spread (R-03).
+    System.err.printf(
+        "AC-4 timing medians: wrong password %.1f ms, unknown user %.1f ms, gap %.1f %%%n",
+        a, b, 100 * Math.abs(a - b) / Math.max(a, b));
     assertThat(Math.abs(a - b) / Math.max(a, b)).isLessThanOrEqualTo(0.25);
   }
 
