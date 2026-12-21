@@ -1,0 +1,193 @@
+---
+// The admin sign-in form (spec 0007, R-2; docs/design.md (g)). A plain form post: it works
+// without JavaScript. Field errors sit next to their field and are tied to it
+// (aria-describedby); a summary at the top links to each and takes focus (UX-45, UX-46). The
+// typed username is kept after a failed submit (UX-47); the password is never echoed back
+// (owner, 2026-12-21, plan check round 2, I-3).
+import type { FieldErrors } from '../../lib/admin-api';
+
+export interface FormMessage {
+  tone: 'error' | 'notice';
+  text: string;
+}
+
+interface Props {
+  /** The CSRF token for the form; null when sign-in is unavailable (no form is shown). */
+  csrf: string | null;
+  username?: string;
+  errors?: FieldErrors;
+  message?: FormMessage | undefined;
+}
+
+const { csrf, username = '', errors = {}, message } = Astro.props;
+const fieldOrder = ['username', 'password'] as const;
+const failed = fieldOrder.filter((field) => errors[field]);
+const label = { username: 'Username', password: 'Password' } as const;
+---
+
+<section class="sign-in" aria-labelledby="sign-in-title">
+  <h1 id="sign-in-title" class="sign-in__title">
+    Sign in
+  </h1>
+
+  {failed.length > 0 ? (
+    <div
+      class="sign-in__summary"
+      role="alert"
+      tabindex="-1"
+      autofocus
+      aria-labelledby="sign-in-summary-title"
+      data-testid="error-summary"
+    >
+      <h2 id="sign-in-summary-title" class="sign-in__summary-title">
+        There is a problem
+      </h2>
+      <ul class="sign-in__summary-list">
+        {failed.map((field) => (
+          <li>
+            <a href={`#${field}`}>{errors[field]}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ) : (
+    message && (
+      <p
+        class:list={['sign-in__message', `sign-in__message--${message.tone}`]}
+        role={message.tone === 'error' ? 'alert' : 'status'}
+        tabindex="-1"
+        autofocus
+        data-testid="form-message"
+      >
+        {message.text}
+      </p>
+    )
+  )}
+
+  {csrf !== null && (
+    <form class="sign-in__form" method="post" action="/admin/login">
+      <input type="hidden" name="_csrf" value={csrf} />
+      {fieldOrder.map((field) => (
+        <div class:list={['field', { 'field--invalid': errors[field] }]}>
+          <label class="field__label" for={field}>
+            {label[field]} <span class="field__required">(required)</span>
+          </label>
+          {errors[field] && (
+            <p id={`${field}-error`} class="field__error">
+              {errors[field]}
+            </p>
+          )}
+          <input
+            class="field__input"
+            id={field}
+            name={field}
+            type={field === 'password' ? 'password' : 'text'}
+            autocomplete={field === 'password' ? 'current-password' : 'username'}
+            autocapitalize="none"
+            spellcheck="false"
+            required
+            value={field === 'username' ? username : undefined}
+            aria-describedby={errors[field] ? `${field}-error` : undefined}
+            aria-invalid={errors[field] ? 'true' : undefined}
+          />
+        </div>
+      ))}
+      <button class="sign-in__submit" type="submit">
+        Sign in
+      </button>
+    </form>
+  )}
+</section>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  .sign-in {
+    max-width: $max-width * 0.4;
+    margin: 0 auto;
+    padding: $space-8 0;
+  }
+
+  .sign-in__title {
+    margin: 0 0 $space-4;
+    font-size: $font-size-h1;
+    line-height: $line-height-tight;
+  }
+
+  .sign-in__summary,
+  .sign-in__message {
+    margin: 0 0 $space-4;
+    padding: $space-2;
+    border: 1px solid $color-border;
+    border-left: $space-1 * 0.5 solid $color-accent;
+    border-radius: $radius-1;
+    background: $color-surface;
+    color: $color-text;
+  }
+
+  .sign-in__message--notice {
+    border-left-color: $color-ok;
+  }
+
+  .sign-in__summary-title {
+    margin: 0 0 $space-1;
+    font-size: $font-size-h3;
+  }
+
+  .sign-in__summary-list {
+    margin: 0;
+    padding-left: $space-2;
+  }
+
+  .sign-in__form {
+    display: grid;
+    gap: $space-2;
+  }
+
+  .field {
+    display: grid;
+    gap: $space-1 * 0.5;
+  }
+
+  .field__label {
+    font-weight: $font-weight-bold;
+  }
+
+  .field__required {
+    color: $color-muted;
+    font-weight: $font-weight-regular;
+  }
+
+  .field__error {
+    margin: 0;
+    color: $color-accent;
+    font-weight: $font-weight-bold;
+  }
+
+  .field__input {
+    padding: $space-1;
+    border: 1px solid $color-border;
+    border-radius: $radius-1;
+    background: $color-bg;
+    color: $color-text;
+    font-family: inherit;
+    font-size: $font-size-body;
+  }
+
+  .field--invalid .field__input {
+    border-color: $color-accent;
+  }
+
+  .sign-in__submit {
+    justify-self: start;
+    padding: $space-1 * 1.5 $space-4;
+    border: 0;
+    border-radius: $radius-pill;
+    background: $color-accent;
+    color: $color-on-accent;
+    font-family: inherit;
+    font-size: $font-size-body;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+  }
+</style>

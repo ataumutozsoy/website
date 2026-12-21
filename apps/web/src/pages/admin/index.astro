@@ -1,0 +1,49 @@
+---
+// The admin home (spec 0007, R-5, R-8). Without a valid session it answers 303 to the sign-in
+// page and shows no admin content; "?ended" only when the browser sent a session cookie (R-4).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdminHome from '../../components/admin/AdminHome.astro';
+import {
+  currentAdmin,
+  getCsrf,
+  hasSessionCookie,
+  type Relay,
+  type Visitor,
+} from '../../lib/admin-api';
+
+function clientAddress(): string | undefined {
+  try {
+    return Astro.clientAddress;
+  } catch {
+    return undefined;
+  }
+}
+
+const visitor: Visitor = {
+  cookie: Astro.request.headers.get('cookie'),
+  clientAddress: clientAddress(),
+};
+
+function redirect(location: string, relay: Relay = []): Response {
+  const headers = new Headers({ location });
+  for (const cookie of relay) headers.append('set-cookie', cookie);
+  return new Response(null, { status: 303, headers });
+}
+
+const admin = await currentAdmin(visitor);
+if (admin.kind === 'signedOut') {
+  return redirect(hasSessionCookie(visitor.cookie) ? '/admin/login?ended' : '/admin/login');
+}
+if (admin.kind === 'unavailable') return redirect('/admin/login');
+
+const token = await getCsrf(visitor);
+if (token.kind !== 'ok') return redirect('/admin/login');
+// The new XSRF cookie must reach the browser, or Sign out gets 403 (plan A-2).
+for (const cookie of [...admin.relay, ...token.relay]) {
+  Astro.response.headers.append('set-cookie', cookie);
+}
+---
+
+<BaseLayout title="Admin" admin>
+  <AdminHome username={admin.username} csrf={token.token} />
+</BaseLayout>

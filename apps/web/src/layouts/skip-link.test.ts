@@ -55,7 +55,7 @@ describe('every page starts with a skip link to the main content (spec 0003, AC-
     for (const state of page.states) {
       it(`${page.route} · ${state.name}`, async () => {
         vi.stubGlobal('fetch', state.fetch);
-        expect(skipLinkProblems(await renderPage(page.component))).toEqual([]);
+        expect(skipLinkProblems(await renderPage(page.component, state.request?.()))).toEqual([]);
       });
     }
   }

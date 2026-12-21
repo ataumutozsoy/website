@@ -1,0 +1,62 @@
+---
+// The admin home (spec 0007, R-5): who is signed in, and Sign out. Editing arrives with spec 0009.
+interface Props {
+  username: string;
+  /** The CSRF token the Sign out form posts (plan check round 1, I-4). */
+  csrf: string;
+}
+
+const { username, csrf } = Astro.props;
+---
+
+<section class="admin-home" aria-labelledby="admin-home-title">
+  <h1 id="admin-home-title" class="admin-home__title">
+    Admin
+  </h1>
+  <p class="admin-home__who" data-testid="signed-in-as">
+    Signed in as {username}
+  </p>
+  <p class="admin-home__note">Editing features are coming.</p>
+  <form method="post" action="/admin/logout">
+    <input type="hidden" name="_csrf" value={csrf} />
+    <button class="admin-home__sign-out" type="submit">
+      Sign out
+    </button>
+  </form>
+</section>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  .admin-home {
+    padding: $space-8 0;
+  }
+
+  .admin-home__title {
+    margin: 0 0 $space-2;
+    font-size: $font-size-h1;
+    line-height: $line-height-tight;
+  }
+
+  .admin-home__who {
+    margin: 0 0 $space-1;
+    font-size: $font-size-lead;
+  }
+
+  .admin-home__note {
+    margin: 0 0 $space-4;
+    color: $color-muted;
+  }
+
+  .admin-home__sign-out {
+    padding: $space-1 $space-2;
+    border: 1px solid $color-border;
+    border-radius: $radius-pill;
+    background: $color-raised;
+    color: $color-text;
+    font-family: inherit;
+    font-size: $font-size-body;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+  }
+</style>
