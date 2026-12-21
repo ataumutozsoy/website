@@ -1,0 +1,13 @@
+package com.ataumutozsoy.website.auth.persistence;
+
+import com.ataumutozsoy.website.auth.domain.AdminUser;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AdminUserRepository extends JpaRepository<AdminUser, Long> {
+
+  /** There is one admin (R-1); the oldest row is it. */
+  Optional<AdminUser> findFirstByOrderByIdAsc();
+
+  Optional<AdminUser> findByUsername(String username);
+}
