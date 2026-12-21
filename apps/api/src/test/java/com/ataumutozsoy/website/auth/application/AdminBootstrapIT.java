@@ -151,7 +151,7 @@ class AdminBootstrapIT {
   @Test
   void aShortPasswordStopsStartupNamingTheRuleNeverTheValue(CapturedOutput output) {
     String db = freshDatabase();
-    String shortPassword = "short-pw-4e1a"; // 13 characters
+    String shortPassword = "short-pw-4e1a"; // 13 characters; gitleaks:allow (test marker)
 
     assertThatThrownBy(() -> start(db, "owner", shortPassword).close())
         .hasStackTraceContaining("ADMIN_PASSWORD must be at least 16 characters");
