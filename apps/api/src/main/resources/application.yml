@@ -19,9 +19,41 @@ spring:
       ddl-auto: validate # Flyway alone owns the schema
   flyway:
     validate-on-migrate: true
+  # Admin sign-in (spec 0007). The generated in-memory user and its logged password are never
+  # created: sign-in has its own service (plan check round 2, L-7).
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  session:
+    timeout: 30m # R-4: idle limit
+    jdbc:
+      initialize-schema: never # Flyway owns the session tables (V2)
+      cleanup-cron: "0 */15 * * * *" # R-4: ended sessions deleted within an hour
+  mvc:
+    problemdetails:
+      enabled: true # every API error is Problem Details (plan check round 1, M-4)
 
 server:
   port: 8080
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: SESSION
+        http-only: true
+        secure: true
+        same-site: strict
+
+# Admin sign-in (spec 0007). The credentials come only from the environment and are optional
+# once an admin is stored (R-1); a blank value counts as unset.
+app:
+  admin:
+    username: ${ADMIN_USERNAME:}
+    password: ${ADMIN_PASSWORD:}
+  auth:
+    absolute-timeout: 8h # R-4
+    rate-limit:
+      attempts: 5 # R-3
+      window: 15m
 
 # Actuator lives on its own port that the stack never publishes (spec 0001, AC-11).
 management:

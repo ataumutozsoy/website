@@ -61,7 +61,7 @@ class HealthIT {
     assertThat(report.at("/status").asString()).isEqualTo("UP");
     assertThat(report.at("/components/db/status").asString()).isEqualTo("UP");
     assertThat(report.at("/components/app/details/version").asString()).isEqualTo("0.1.0");
-    assertThat(report.at("/components/app/details/schemaVersion").asString()).isEqualTo("1");
+    assertThat(report.at("/components/app/details/schemaVersion").asString()).isEqualTo("2");
     assertThat(report.at("/components/diskSpace").isMissingNode()).isTrue();
     assertThat(output.getAll()).doesNotContain(SENTINEL_PASSWORD);
   }

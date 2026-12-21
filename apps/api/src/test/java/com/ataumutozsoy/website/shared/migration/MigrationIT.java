@@ -1,5 +1,6 @@
 package com.ataumutozsoy.website.shared.migration;
 
+import static com.ataumutozsoy.website.support.PostgresDatabase.ADMIN_SENTINEL_PASSWORD;
 import static com.ataumutozsoy.website.support.PostgresDatabase.SENTINEL_PASSWORD;
 import static com.ataumutozsoy.website.support.PostgresDatabase.admin;
 import static com.ataumutozsoy.website.support.PostgresDatabase.jdbcUrl;
@@ -23,6 +24,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Spec 0001, AC-4: migrations create the schema; a mismatching schema stops startup. AC-5: neither
@@ -45,8 +47,18 @@ class MigrationIT {
       Flyway flyway = app.getBean(Flyway.class);
       assertThat(flyway.info().current().getVersion().getVersion())
           .isEqualTo(String.valueOf(latestMigrationVersion()));
+      // Spec 0007: the admin account and the stored sessions; the session tables are not JPA
+      // entities, so ddl-auto: validate never sees them.
+      JdbcTemplate jdbc = app.getBean(JdbcTemplate.class);
+      assertThat(
+              jdbc.queryForList(
+                  "SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'",
+                  String.class))
+          .contains("admin_users", "spring_session", "spring_session_attributes");
     }
-    assertThat(output.getAll()).doesNotContain(SENTINEL_PASSWORD);
+    assertThat(output.getAll())
+        .doesNotContain(SENTINEL_PASSWORD)
+        .doesNotContain(ADMIN_SENTINEL_PASSWORD);
   }
 
   @Test

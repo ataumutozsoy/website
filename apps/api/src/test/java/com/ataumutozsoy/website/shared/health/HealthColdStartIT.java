@@ -85,7 +85,7 @@ class HealthColdStartIT {
     assertThat(health.statusCode()).isEqualTo(503);
     JsonNode report = JSON.readTree(health.body());
     assertThat(report.at("/components/db/status").asString()).isEqualTo("DOWN");
-    assertThat(report.at("/components/app/details/schemaVersion").asString()).isEqualTo("1");
+    assertThat(report.at("/components/app/details/schemaVersion").asString()).isEqualTo("2");
     assertThat(took).isLessThan(BUDGET);
     assertThat(output.getAll()).doesNotContain(SENTINEL_PASSWORD);
   }

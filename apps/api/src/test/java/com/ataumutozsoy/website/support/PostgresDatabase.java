@@ -18,6 +18,16 @@ public final class PostgresDatabase {
   public static final String SENTINEL_PASSWORD =
       "sentinel-pw-9c41e7"; // gitleaks:allow (test marker)
 
+  /** The admin account's username in every test context (spec 0007, R-1). */
+  public static final String ADMIN_USERNAME = "owner";
+
+  /**
+   * The admin's password: at least 16 characters (R-1), and recognisable, so no log line or
+   * response of any test may contain it (spec 0007, AC-13; plan check round 1, L-7).
+   */
+  public static final String ADMIN_SENTINEL_PASSWORD =
+      "admin-sentinel-pw-5d2b8f31"; // gitleaks:allow (test marker)
+
   public static final String DATABASE = "website";
 
   private static final PostgreSQLContainer CONTAINER =
@@ -33,6 +43,8 @@ public final class PostgresDatabase {
     System.setProperty("DB_NAME", DATABASE);
     System.setProperty("DB_USER", CONTAINER.getUsername());
     System.setProperty("DB_PASSWORD", CONTAINER.getPassword());
+    System.setProperty("ADMIN_USERNAME", ADMIN_USERNAME);
+    System.setProperty("ADMIN_PASSWORD", ADMIN_SENTINEL_PASSWORD);
   }
 
   private PostgresDatabase() {}

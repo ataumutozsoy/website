@@ -48,7 +48,7 @@ grep -q 'lang="en"' "$tmp/body" || fail "AC-1 no lang=en"
 [ "$(grep -o '<h1' "$tmp/body" | wc -l | tr -d ' ')" = 1 ] || fail "AC-1 not exactly one h1"
 grep -q 'Site status' "$tmp/body" || fail "AC-1 no status heading"
 grep -q 'API 0.1.0' "$tmp/body" || fail "AC-1 no API version"
-grep -q 'schema 1' "$tmp/body" || fail "AC-1 no schema version"
+grep -q 'schema 2' "$tmp/body" || fail "AC-1 no schema version"
 ok "AC-1 status page 200 with heading and live status"
 
 # --- AC-11
