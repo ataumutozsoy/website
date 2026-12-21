@@ -109,10 +109,8 @@ the UI, a public link to the admin area, "remember me", and more than one admin.
   - No motion beyond what spec 0006 allows.
 
 ## Constraints & out of scope
-- **Sensitive areas** (`docs/domain.md`):
-  - Authentication & authorization;
-  - Secrets (the admin's bootstrap credentials);
-  - Database migrations (the admin account and the stored sessions).
+- **Sensitive areas:** authentication & authorization; secrets (the admin's bootstrap credentials);
+  database migrations (the admin account and the stored sessions) — see `docs/domain.md`.
 - **Rules that hold:** `docs/security.md` AuthN/AuthZ (Argon2id, cookie flags, timeouts, CSRF, rate
   limit, default deny on `/api/admin/**`, enforced in the API) and `docs/architecture.md`
   (`auth` module; `apps/web` never touches the database).
