@@ -19,7 +19,9 @@ function address(clientAddress: () => string): string | undefined {
 }
 
 export const POST: APIRoute = async (context) => {
-  const form = await context.request.formData();
+  // A post that is not a form never reaches the API (review round 1, L-1).
+  const form = await context.request.formData().catch(() => null);
+  if (form === null) return redirect('/admin');
   const csrf = form.get('_csrf');
   const result = await signOut(
     {

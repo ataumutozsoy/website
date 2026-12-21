@@ -228,6 +228,21 @@ describe('sign-in page, POST', () => {
     );
   });
 
+  it('answers a post that is not a form with the form again, not a 500 (review round 1, L-1)', async () => {
+    const request = new Request(`${SITE}/admin/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(GOOD),
+    });
+    const { response, document, signInCalls } = await render(request);
+    expect(response.status).toBe(400);
+    expect(signInCalls).toHaveLength(0);
+    expect(document.querySelector('[data-testid="error-summary"]')).not.toBeNull();
+    expect(must(document.querySelector<HTMLInputElement>('input[name="_csrf"]')).value).toBe(
+      FAKE_TOKEN,
+    );
+  });
+
   it('says sign-in is unavailable when the API cannot be reached (AC-10)', async () => {
     const { response, document } = await render(post(GOOD), { api: 'down' });
     expect(response.status).toBe(503);

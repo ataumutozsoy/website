@@ -58,4 +58,18 @@ describe('sign out', () => {
     expect(response.status).toBe(303);
     expect(response.headers.get('location')).toBe('/admin');
   });
+
+  it('goes back to the admin home after a post that is not a form, without calling the API (review round 1, L-1)', async () => {
+    const fake = fakeApi();
+    vi.stubGlobal('fetch', fake.fetch);
+    const request = new Request('https://ataumutozsoy.com/admin/logout', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', cookie: 'SESSION=live' },
+      body: '{}',
+    });
+    const response = await POST({ request, clientAddress: '192.0.2.4' } as unknown as APIContext);
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe('/admin');
+    expect(fake.calls).toHaveLength(0);
+  });
 });

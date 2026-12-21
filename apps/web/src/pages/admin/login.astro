@@ -55,7 +55,9 @@ let message: FormMessage | undefined;
 let unavailable = false;
 
 if (Astro.request.method === 'POST') {
-  const form = await Astro.request.formData();
+  // A post that is not a form (JSON, no body) is read as an empty form: the field checks then
+  // answer it with a 400 and the form, never a 500 (review round 1, L-1).
+  const form = await Astro.request.formData().catch(() => new FormData());
   const text = (name: string) => {
     const value = form.get(name);
     return typeof value === 'string' ? value : '';
