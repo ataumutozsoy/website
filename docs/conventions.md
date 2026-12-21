@@ -42,6 +42,7 @@ Exact versions are fixed in the walking skeleton; upgrades go through Dependabot
 - Validation → `400` with per-field messages; not found → `404`; slug or state conflict → `409`;
   unauthenticated → `401`; missing/invalid CSRF or forbidden → `403`.
 - Unexpected errors are logged with a correlation ID; the client sees only that ID.
+- Errors raised in the filter chain, before any controller, are Problem Details too: `shared/web` `FilterChainErrors` catches what escapes the chain (a database failure → `503`, anything else → `500`, with a correlation ID) and answers firewall rejections with a `400`.
 - In `apps/web`, an unreachable API renders a meaningful error page (500/503), never a blank page.
 
 ## Data rules
@@ -74,6 +75,7 @@ Exact versions are fixed in the walking skeleton; upgrades go through Dependabot
 - `Astro.clientAddress` — it throws where the adapter has no socket (the test container) and is `""` in some containers; treat both as no address — from spec 0007, plan check round 3.
 - Astro forbids exporting values from a `.astro` component (`astro/no-exports-from-components`) — shared texts live in a module under `src/lib/` — from spec 0007, build step 4.
 - gitleaks scans all history — a test marker it flags in a pushed commit needs that commit's fingerprint in `.gitleaksignore` and an inline `gitleaks:allow` from then on — from spec 0007, build step 3.
+- Filter-chain errors and MockMvc — MockMvc does no ERROR dispatch, so an exception raised in a filter (a session-store lookup with the database down, a firewall rejection) never shows what the client gets: Tomcat forwards to `/error`, the session lookup fails again there, and Tomcat writes its own HTML page without the security headers. Test these on a real server (`SessionStoreIT`-style or RANDOM_PORT) — from spec 0007, review round 4.
 - System Java is 1.8 on the owner's machine — pin Java 25 via the Gradle toolchain; never rely on the system JDK — from bootstrap.
 
 ## Enforced by tooling
