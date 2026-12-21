@@ -2,11 +2,11 @@ package com.ataumutozsoy.website.auth.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.UUID;
+import org.hibernate.annotations.UuidGenerator;
 
 /** The one admin account (spec 0007, R-1). The password is held only as an Argon2id hash. */
 @Entity
@@ -14,8 +14,8 @@ import java.time.Instant;
 public class AdminUser {
 
   @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+  @UuidGenerator(style = UuidGenerator.Style.VERSION_7) // docs/conventions.md, Data rules
+  private UUID id;
 
   @Column(nullable = false, unique = true, length = 64)
   private String username;

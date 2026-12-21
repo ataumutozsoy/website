@@ -2,7 +2,7 @@
 
 -- R-1: one admin; the password only as an Argon2id hash, never readable.
 CREATE TABLE admin_users (
-  id            BIGSERIAL    PRIMARY KEY,
+  id            UUID         PRIMARY KEY, -- UUID v7 (docs/conventions.md, Data rules)
   username      VARCHAR(64)  NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
   updated_at    TIMESTAMPTZ  NOT NULL

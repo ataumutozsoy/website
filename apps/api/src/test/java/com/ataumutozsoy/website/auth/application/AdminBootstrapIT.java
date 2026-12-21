@@ -76,6 +76,7 @@ class AdminBootstrapIT {
     try (ConfigurableApplicationContext app = start(db, "owner", ADMIN_SENTINEL_PASSWORD)) {
       Map<String, Object> row = storedAdmin(app);
       assertThat(row.get("username")).isEqualTo("owner");
+      assertThat(row).doesNotContainValue(ADMIN_SENTINEL_PASSWORD);
       String hash = (String) row.get("password_hash");
       assertThat(hash).startsWith("$argon2id$").doesNotContain(ADMIN_SENTINEL_PASSWORD);
       assertThat(app.getBean(PasswordEncoder.class).matches(ADMIN_SENTINEL_PASSWORD, hash))
@@ -83,6 +84,7 @@ class AdminBootstrapIT {
     }
     assertThat(output.getAll())
         .contains("Admin account created from configuration")
+        .doesNotContain("generated security password") // plan check round 2, L-7
         .doesNotContain(ADMIN_SENTINEL_PASSWORD)
         .doesNotContain(SENTINEL_PASSWORD);
   }

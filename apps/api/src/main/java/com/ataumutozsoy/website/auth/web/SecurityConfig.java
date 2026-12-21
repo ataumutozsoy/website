@@ -1,6 +1,9 @@
 package com.ataumutozsoy.website.auth.web;
 
+import com.ataumutozsoy.website.auth.application.AuthSettings;
 import jakarta.servlet.DispatcherType;
+import java.time.Clock;
+import java.util.List;
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,7 +12,15 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.header.writers.DelegatingRequestMatcherHeaderWriter;
 import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.security.web.savedrequest.NullRequestCache;
@@ -48,13 +59,39 @@ public class SecurityConfig {
     return http.build();
   }
 
+  /** The CSRF token lives in an HttpOnly cookie, so nothing is stored before sign-in. */
   @Bean
-  @Order(2)
-  SecurityFilterChain appChain(HttpSecurity http, ProblemResponses problems) throws Exception {
-    // The CSRF token lives in a cookie, so nothing is stored on the server before sign-in.
+  CsrfTokenRepository csrfTokenRepository() {
     CookieCsrfTokenRepository csrfTokens = new CookieCsrfTokenRepository();
     csrfTokens.setCookieCustomizer(cookie -> cookie.secure(true).sameSite("Strict"));
+    return csrfTokens;
+  }
 
+  /** Where the sign-in endpoint saves the context, and the chain loads it from. */
+  @Bean
+  SecurityContextRepository securityContextRepository() {
+    return new HttpSessionSecurityContextRepository();
+  }
+
+  /** What a sign-in made in a controller must do itself (plan check round 1, M-1). */
+  @Bean
+  SessionAuthenticationStrategy sessionAuthenticationStrategy(CsrfTokenRepository csrfTokens) {
+    return new CompositeSessionAuthenticationStrategy(
+        List.of(
+            new ChangeSessionIdAuthenticationStrategy(),
+            new CsrfAuthenticationStrategy(csrfTokens)));
+  }
+
+  @Bean
+  @Order(2)
+  SecurityFilterChain appChain(
+      HttpSecurity http,
+      ProblemResponses problems,
+      CsrfTokenRepository csrfTokens,
+      SecurityContextRepository contexts,
+      AuthSettings settings,
+      Clock clock)
+      throws Exception {
     http.authorizeHttpRequests(requests ->
             requests
                 .dispatcherTypeMatchers(DispatcherType.ERROR)
@@ -68,6 +105,11 @@ public class SecurityConfig {
                 .anyRequest()
                 .permitAll())
         .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
+        .securityContext(context -> context.securityContextRepository(contexts))
+        // Created here, never a bean, so it runs only inside this chain (round 2, L-3).
+        .addFilterBefore(
+            new AbsoluteSessionTimeoutFilter(settings.absoluteTimeout(), clock),
+            SecurityContextHolderFilter.class)
         // No saved request: an anonymous 401 never creates a stored session (round 1, M-1).
         .requestCache(cache -> cache.requestCache(new NullRequestCache()))
         // Sign-out is DELETE /api/auth/session only (plan check round 2, L-7).
