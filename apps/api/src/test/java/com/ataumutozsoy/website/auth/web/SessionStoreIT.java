@@ -72,6 +72,12 @@ class SessionStoreIT {
 
   /** Signs in over HTTP and returns the SESSION cookie's value. */
   static String signIn(String base) throws Exception {
+    HttpResponse<String> response = signInResponse(base);
+    assertThat(response.statusCode()).isEqualTo(200);
+    return cookieValue(response, "SESSION");
+  }
+
+  static HttpResponse<String> signInResponse(String base) throws Exception {
     HttpResponse<String> csrf =
         HTTP.send(
             HttpRequest.newBuilder(URI.create(base + "/api/auth/csrf")).build(),
@@ -90,8 +96,7 @@ class SessionStoreIT {
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build(),
             HttpResponse.BodyHandlers.ofString());
-    assertThat(response.statusCode()).isEqualTo(200);
-    return cookieValue(response, "SESSION");
+    return response;
   }
 
   static int whoAmI(String base, String session) throws Exception {
@@ -111,6 +116,38 @@ class SessionStoreIT {
   static int rows(ConfigurableApplicationContext app) {
     return app.getBean(JdbcTemplate.class)
         .queryForObject("SELECT count(*) FROM spring_session", Integer.class);
+  }
+
+  @Test
+  void theSessionAndCsrfCookiesAreStrictOnTheRealServer() throws Exception {
+    // Over Tomcat, not MockMvc: a mock servlet context does not write cookie attributes the way
+    // the real server does.
+    try (ConfigurableApplicationContext app = start(freshDatabase())) {
+      HttpResponse<String> csrf =
+          HTTP.send(
+              HttpRequest.newBuilder(URI.create(base(app) + "/api/auth/csrf")).build(),
+              HttpResponse.BodyHandlers.ofString());
+      assertThat(setCookieLine(csrf, "XSRF-TOKEN")).satisfies(SessionStoreIT::strict);
+      assertThat(csrf.headers().allValues("set-cookie")).noneMatch(v -> v.startsWith("SESSION="));
+
+      HttpResponse<String> signedIn = signInResponse(base(app));
+      assertThat(signedIn.statusCode()).isEqualTo(200);
+      assertThat(setCookieLine(signedIn, "SESSION")).satisfies(SessionStoreIT::strict);
+    }
+  }
+
+  static String setCookieLine(HttpResponse<?> response, String name) {
+    return response.headers().allValues("set-cookie").stream()
+        .filter(v -> v.startsWith(name + "="))
+        .findFirst()
+        .orElseThrow();
+  }
+
+  static void strict(String setCookie) {
+    assertThat(setCookie)
+        .contains("HttpOnly")
+        .contains("Secure")
+        .containsIgnoringCase("SameSite=Strict");
   }
 
   @Test

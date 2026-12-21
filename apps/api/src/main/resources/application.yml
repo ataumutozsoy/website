@@ -34,14 +34,7 @@ spring:
 
 server:
   port: 8080
-  servlet:
-    session:
-      timeout: 30m
-      cookie:
-        name: SESSION
-        http-only: true
-        secure: true
-        same-site: strict
+  # The session cookie's name and flags are set in SecurityConfig (spec 0007, R-4).
 
 # Admin sign-in (spec 0007). The credentials come only from the environment and are optional
 # once an admin is stored (R-1); a blank value counts as unset.

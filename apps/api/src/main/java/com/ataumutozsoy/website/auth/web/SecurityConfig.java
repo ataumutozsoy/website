@@ -27,6 +27,7 @@ import org.springframework.security.web.savedrequest.NullRequestCache;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.session.web.http.DefaultCookieSerializer;
 
 /**
  * Who may call what (docs/security.md, AuthN/AuthZ; spec 0007, R-5, R-7).
@@ -65,6 +66,23 @@ public class SecurityConfig {
     CookieCsrfTokenRepository csrfTokens = new CookieCsrfTokenRepository();
     csrfTokens.setCookieCustomizer(cookie -> cookie.secure(true).sameSite("Strict"));
     return csrfTokens;
+  }
+
+  /**
+   * The session cookie (R-4: {@code HttpOnly}, {@code Secure}, {@code SameSite=Strict}), set here
+   * rather than through {@code server.servlet.session.cookie}: Boot reads those only with an
+   * embedded server, and without one (a mock servlet context, a war) it copies the servlet
+   * container's defaults instead.
+   */
+  @Bean
+  DefaultCookieSerializer cookieSerializer() {
+    DefaultCookieSerializer cookies = new DefaultCookieSerializer();
+    cookies.setCookieName("SESSION");
+    cookies.setCookiePath("/");
+    cookies.setUseHttpOnlyCookie(true);
+    cookies.setUseSecureCookie(true);
+    cookies.setSameSite("Strict");
+    return cookies;
   }
 
   /** Where the sign-in endpoint saves the context, and the chain loads it from. */

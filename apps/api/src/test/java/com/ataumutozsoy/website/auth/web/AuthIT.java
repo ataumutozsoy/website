@@ -203,13 +203,10 @@ class AuthIT {
   }
 
   @Test
-  void theCsrfCookieIsStrictToo() throws Exception {
+  void theCsrfTokenStoresNoSession() throws Exception {
     MvcResult result = mvc.perform(get("/api/auth/csrf")).andReturn();
 
-    assertThat(setCookie(result, "XSRF-TOKEN").orElseThrow())
-        .contains("HttpOnly")
-        .contains("Secure")
-        .containsIgnoringCase("SameSite=Strict");
+    assertThat(setCookie(result, "XSRF-TOKEN")).isPresent(); // flags: SessionStoreIT, real HTTP
     assertThat(setCookie(result, "SESSION")).isEmpty();
   }
 
