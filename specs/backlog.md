@@ -17,6 +17,7 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
 
 - **B-1** — Two-factor admin login (TOTP) — Source: bootstrap 2026-12-17 — Severity: Low
   — Recommendation: add after the admin panel ships; Argon2id + rate limit cover v1 — Deferred by: owner, 2026-12-17, not needed for v1
+  — Now spec 0008 (owner, 2026-12-20, spec 0007 clarify): TOTP ships before any editing feature
 - **B-3** — Move the front end to TypeScript 7 — Source: spec 0001, build step 2 (R-07, A-1) — Severity: Low
   — Recommendation: upgrade when `@astrojs/check` and `typescript-eslint` accept TypeScript 7 (Dependabot PR) — Deferred by: Ata Umut ÖZSOY, 2026-12-17, tooling does not support TS 7 yet
 - **B-2** — OWASP Dependency-Check for the API (`dependencyCheckAnalyze`, High/Critical fail) — Source: spec 0001 clarify Q4 — Severity: Medium
@@ -34,7 +35,7 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
 - **B-10** — UX-24 values in Sass at-rules are not linted: `@return`, `@mixin` parameter defaults, `@include` arguments and `@each` lists can carry raw colours or lengths outside the token file — Source: spec 0004, review round 1 (L-3, `apps/web/.stylelintrc.json`) — Severity: Low
   — Recommendation: a small stylelint rule or plugin that applies the UX-24 value checks to those at-rule params outside `_tokens.scss` — Deferred by: auto, 2026-12-18, outside R-3's wording, pre-dates spec 0004, unused in the repo
 - **B-12** — The home page ships draft text and an empty numbers band — Source: spec 0006, R-5 (`apps/web/src/data/home.ts`) — Severity: Low
-  — Recommendation: before launch, replace the DRAFT hero, services and about text and add the numbers, or move the text to the admin panel (spec 0008) — Deferred by: auto, 2026-12-19, the owner supplies the final text; spec 0006 ships the layout
+  — Recommendation: before launch, replace the DRAFT hero, services and about text and add the numbers, or move the text to the admin panel (spec 0009) — Deferred by: auto, 2026-12-19, the owner supplies the final text; spec 0006 ships the layout
 - **B-13** — At 320 CSS px combined with 200 % text zoom the home page's display headline and service cards overflow (scrollWidth 406 at 320) — Source: spec 0006, VERIFY round 1 (I-1, `apps/web/src/components/home/Hero.astro`, `Services.astro`) — Severity: Info
   — Recommendation: cap the display size with a viewport-relative clamp and allow `overflow-wrap` on h1/h3 — Deferred by: auto, 2026-12-20, beyond WCAG 1.4.10 and 1.4.4 and AC-8 as written (each condition alone passes)
 - **B-14** — Behind a reverse proxy the web's client address and origin check change: the admin rate limit (spec 0007) keys on the web's socket peer, which becomes Caddy; Astro trusts `X-Forwarded-For` only once `security.allowedDomains` is set, and `checkOrigin` compares an https Origin with an http URL behind TLS — Source: spec 0007, plan check round 1 (I-3, `apps/web/src/lib/admin-api.ts`) — Severity: Info

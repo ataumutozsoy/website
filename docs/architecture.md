@@ -21,7 +21,7 @@ website/
 
 ```
 Browser → Caddy (HTTPS, ataumutozsoy.com) ─┬─ /*      → web (Astro SSR) ──server-side──→ api
-                                           └─ /api/*  → api (Spring Boot) → PostgreSQL
+                                           └─ /api/public/* → api (Spring Boot) → PostgreSQL
 ```
 
 ## Modules / components and ownership
@@ -42,11 +42,17 @@ transactions) → `domain` (entities, rules) → `persistence` (repositories). C
 - Browser ↔ web: HTML over HTTPS. The browser calls the API directly only from `/admin` forms
   where noted in a spec; the public site never needs browser-side API calls.
 - web ↔ api: synchronous HTTP/JSON on the internal Docker network. Public pages call
-  `/api/public/**`; admin pages forward the admin's session cookie and CSRF token to `/api/admin/**`.
+  `/api/public/**`; admin pages call `/api/auth/**` and `/api/admin/**` on the server, forwarding
+  only the `SESSION` and `XSRF-TOKEN` cookies, the CSRF token and `X-Client-Address` (the web's
+  socket peer), and relay each `Set-Cookie` back (spec 0007).
 - `/api/public/**`: read-only, unauthenticated, returns **published content only**.
 - Health: Spring Boot Actuator on a separate **management port (8081)** that the stack never
   publishes; the web reads `http://api:8081/actuator/health` on the server. Only the web publishes
-  a port (spec 0001, AC-11). Production routing of `/api/*` through Caddy targets port 8080 only.
+  a port (spec 0001, AC-11).
+- **Routing rule (spec 0007):** Caddy never proxies `/api/auth/**` or `/api/admin/**` to the API;
+  admin traffic reaches the API only through the web. If that ever changes, Caddy must strip
+  `X-Client-Address` from every request, or a visitor could choose the address the login rate
+  limit counts (B-14). Other production routing to the API targets port 8080 only.
 - `/api/admin/**`: requires an authenticated admin session and a valid CSRF token for every
   state-changing request.
 - Inside the API, modules talk through public application services, never through another
@@ -66,4 +72,4 @@ Enforced by ArchUnit tests in `apps/api` (and a Vitest test in `apps/web`, `src/
 - More than one admin user; roles/permissions beyond "admin".
 - Full-text search engine (database `ILIKE`/simple search is enough if needed).
 - Microservices, message brokers, Kubernetes, external CDN for scripts.
-- Two-factor login (TOTP) — deferred to the backlog.
+- Two-factor login (TOTP) — spec 0008, before any editing feature ships.
