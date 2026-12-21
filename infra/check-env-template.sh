@@ -4,7 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 fail=0
-for var in DB_NAME DB_USER DB_PASSWORD; do
+for var in DB_NAME DB_USER DB_PASSWORD ADMIN_USERNAME ADMIN_PASSWORD; do
   line=$(grep "^$var=" .env.example || true)
   [ -n "$line" ] || { echo "env-template: $var missing from .env.example"; fail=1; continue; }
   value=${line#*=}
