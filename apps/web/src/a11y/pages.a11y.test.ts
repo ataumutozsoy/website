@@ -11,7 +11,7 @@ describe('accessibility scan of every page and state (spec 0003, AC-1)', () => {
     for (const state of page.states) {
       it(`${page.route} · ${state.name} has no WCAG 2.2 A/AA violation`, async () => {
         vi.stubGlobal('fetch', state.fetch);
-        const html = await renderPage(page.component);
+        const html = await renderPage(page.component, state.request?.());
         const { violations, incomplete } = await scanHtml(html, `${page.route} · ${state.name}`);
         if (incomplete.length > 0)
           console.info(`axe incomplete (info only):\n${incomplete.join('\n')}`);

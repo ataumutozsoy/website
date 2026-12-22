@@ -24,10 +24,18 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
+    // Admin sign-in (spec 0007): Spring Security, sessions stored in PostgreSQL, Bean Validation,
+    // and Bouncy Castle for Argon2id (licence approved by the owner, 2026-12-21).
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-session-jdbc")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation(libs.bcprov)
     runtimeOnly("org.postgresql:postgresql")
 
     testImplementation(platform(SpringBootPlugin.BOM_COORDINATES))
     testImplementation("org.springframework.boot:spring-boot-starter-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.security:spring-security-test")
     testImplementation("org.springframework.boot:spring-boot-testcontainers")
     testImplementation("org.testcontainers:testcontainers-postgresql")
     testImplementation("org.testcontainers:testcontainers-junit-jupiter")
@@ -53,6 +61,8 @@ val integrationTest by tasks.registering(Test::class) {
     useJUnitPlatform()
     filter { includeTestsMatching("*IT") }
     shouldRunAfter(tasks.test)
+    // AuthIT prints the AC-4 timing medians on stderr for Build evidence (spec 0007, R-03).
+    testLogging { quiet { events("failed", "standard_error") } }
 }
 
 tasks.withType<Test>().configureEach {
@@ -60,7 +70,15 @@ tasks.withType<Test>().configureEach {
     systemProperty("user.timezone", "UTC")
     systemProperty("user.language", "en")
     systemProperty("user.country", "US")
-    testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        // scripts/check runs Gradle with -q: show failed tests at that level too, or CI names none.
+        quiet {
+            events("failed")
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
+    }
 }
 
 tasks.jacocoTestReport {

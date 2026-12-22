@@ -26,6 +26,10 @@ services:
       DB_NAME: ${DB_NAME:?DB_NAME is required (.env)}
       DB_USER: ${DB_USER:?DB_USER is required (.env)}
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required (.env)}
+      # Spec 0007, R-1: the admin account. Optional once an admin is stored; a blank value counts
+      # as unset, so the API itself names what is missing (plan check round 1, L-2).
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
     depends_on:
       db:
         condition: service_healthy
@@ -36,6 +40,7 @@ services:
       dockerfile: apps/web/Dockerfile
     environment:
       API_HEALTH_URL: http://api:8081/actuator/health
+      API_URL: http://api:8080 # sign-in endpoints (spec 0007), internal network only
     ports:
       - '127.0.0.1:4321:4321'
     depends_on:

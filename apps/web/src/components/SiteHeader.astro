@@ -6,9 +6,11 @@ import { NAV } from '../data/navigation';
 
 interface Props {
   path: string;
+  /** The admin area shows no public navigation (spec 0007, User experience). */
+  admin?: boolean;
 }
 
-const { path } = Astro.props;
+const { path, admin = false } = Astro.props;
 ---
 
 <header class="site-header">
@@ -19,17 +21,19 @@ const { path } = Astro.props;
         .
       </span>
     </a>
-    <nav class="site-header__nav" aria-label="Main">
-      <ul class="site-header__list">
-        {NAV.map((item) => (
-          <li>
-            <a class="site-header__link" href={item.href}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    {!admin && (
+      <nav class="site-header__nav" aria-label="Main">
+        <ul class="site-header__list">
+          {NAV.map((item) => (
+            <li>
+              <a class="site-header__link" href={item.href}>
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
     <ThemeToggle />
   </div>
 </header>

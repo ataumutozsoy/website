@@ -1,0 +1,124 @@
+---
+// The admin sign-in page (spec 0007, R-2, R-3, R-4, R-6, R-8). GET shows the form with a fresh
+// CSRF token; POST forwards the credentials to the API. A success answers 303 to /admin with a
+// hand-built Response, because Astro.redirect would drop the relayed cookies (plan check round 2,
+// L-2). There is no "return to" address: the admin home always opens (R-2).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SignInForm, { type FormMessage } from '../../components/admin/SignInForm.astro';
+import {
+  currentAdmin,
+  getCsrf,
+  hasSessionCookie,
+  signIn,
+  type FieldErrors,
+  type Relay,
+  type Visitor,
+} from '../../lib/admin-api';
+import { MESSAGES, tooMany } from '../../lib/admin-messages';
+
+function clientAddress(): string | undefined {
+  try {
+    return Astro.clientAddress;
+  } catch {
+    return undefined;
+  }
+}
+
+const visitor: Visitor = {
+  cookie: Astro.request.headers.get('cookie'),
+  clientAddress: clientAddress(),
+};
+
+function redirect(location: string, relay: Relay): Response {
+  const headers = new Headers({ location });
+  for (const cookie of relay) headers.append('set-cookie', cookie);
+  return new Response(null, { status: 303, headers });
+}
+
+function relay(cookies: Relay) {
+  for (const cookie of cookies) Astro.response.headers.append('set-cookie', cookie);
+}
+
+/** The same checks the API makes, so an empty or over-long field never reaches it (R-2). */
+function checkFields(username: string, password: string): FieldErrors {
+  const errors: FieldErrors = {};
+  if (username.trim() === '') errors.username = MESSAGES.usernameMissing;
+  else if (username.length > 64) errors.username = MESSAGES.usernameTooLong;
+  if (password === '') errors.password = MESSAGES.passwordMissing;
+  else if (password.length > 128) errors.password = MESSAGES.passwordTooLong;
+  return errors;
+}
+
+let username = '';
+let errors: FieldErrors = {};
+let message: FormMessage | undefined;
+let unavailable = false;
+
+if (Astro.request.method === 'POST') {
+  // A post that is not a form (JSON, no body) is read as an empty form: the field checks then
+  // answer it with a 400 and the form, never a 500 (review round 1, L-1).
+  const form = await Astro.request.formData().catch(() => new FormData());
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === 'string' ? value : '';
+  };
+  username = text('username');
+  const password = text('password');
+  errors = checkFields(username, password);
+  if (Object.keys(errors).length > 0) {
+    Astro.response.status = 400;
+  } else {
+    const result = await signIn(visitor, { username, password, csrf: text('_csrf') });
+    switch (result.kind) {
+      case 'ok':
+        return redirect('/admin', result.relay);
+      case 'invalid':
+        errors = result.fields;
+        Astro.response.status = 400;
+        break;
+      case 'rejected':
+      case 'forbidden':
+        // A stale CSRF token gets the same generic answer and a fresh form (plan check round 2, I-2).
+        message = { tone: 'error', text: MESSAGES.rejected };
+        Astro.response.status = result.kind === 'rejected' ? 401 : 403;
+        break;
+      case 'rateLimited':
+        message = { tone: 'error', text: tooMany(result.minutes) };
+        Astro.response.status = 429;
+        break;
+      case 'unavailable':
+        unavailable = true;
+        break;
+    }
+  }
+} else {
+  if (hasSessionCookie(visitor.cookie)) {
+    const admin = await currentAdmin(visitor);
+    // Already signed in: straight to the admin home (AC-12).
+    if (admin.kind === 'ok') return redirect('/admin', admin.relay);
+  }
+  const flag = Astro.url.searchParams;
+  if (flag.has('ended')) message = { tone: 'notice', text: MESSAGES.ended };
+  else if (flag.has('signed-out')) message = { tone: 'notice', text: MESSAGES.signedOut };
+}
+
+let csrf: string | null = null;
+if (!unavailable) {
+  const token = await getCsrf(visitor);
+  if (token.kind === 'ok') {
+    csrf = token.token;
+    relay(token.relay);
+  } else {
+    unavailable = true;
+  }
+}
+if (unavailable) {
+  errors = {};
+  message = { tone: 'error', text: MESSAGES.unavailable };
+  Astro.response.status = 503;
+}
+---
+
+<BaseLayout title="Sign in — Admin" admin>
+  <SignInForm csrf={csrf} username={username} errors={errors} message={message} />
+</BaseLayout>
