@@ -1,6 +1,6 @@
 # Spec 0011 — Original marketing components
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0011-plan.md`
 - Self-critique: done
