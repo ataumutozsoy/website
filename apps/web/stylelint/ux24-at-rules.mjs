@@ -85,7 +85,7 @@ export function findRawValues(text) {
     if (NAMED_COLOURS.has(m[1].toLowerCase())) found.push(['a named colour', m[1]]);
   }
   // A number directly followed by a unit identifier or %, scientific notation read as a number.
-  for (const m of s.matchAll(/(?<![\w$.-])(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|[a-zA-Z]+)\b/g)) {
+  for (const m of s.matchAll(/(?<![\w$.-])(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|[a-zA-Z]+(?![\w-]))/g)) {
     if (m[2] !== '%' && /^e\d/i.test(m[2])) continue;
     found.push(['a raw length', m[0]]);
   }

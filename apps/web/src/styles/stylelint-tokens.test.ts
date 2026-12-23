@@ -177,6 +177,9 @@ describe('raw values in Sass at-rule parameters are refused (spec 0013, CB-2)', 
     ['a raw length as a @mixin default', '@mixin m($p: 4px) {\n  margin: $p;\n}\n'],
     ['a hex colour as a @function default', '@function f($c: #fff) {\n  @return $c;\n}\n'],
     ['raw lengths in an @each list', '@each $s in 1rem, 2rem {\n  .a {\n    margin: $s;\n  }\n}\n'],
+    ['a percentage in @include', '@include x(50%);\n'],
+    ['a percentage in @return', '@function f() {\n  @return 100%;\n}\n'],
+    ['percentages in an @each list', '@each $s in 10%, 20% {\n  .a {\n    top: $s;\n  }\n}\n'],
     ['named colours in an @each list', '@each $c in red, blue {\n  .a {\n    color: $c;\n  }\n}\n'],
   ])('%s', async (_name, code) => {
     expect(await refusals(code, 'main.scss')).not.toEqual([]);
