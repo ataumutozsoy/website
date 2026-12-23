@@ -33,6 +33,7 @@ const { hero } = Astro.props;
     font-weight: $font-weight-black;
     letter-spacing: -0.03em;
     line-height: $line-height-tight;
+    overflow-wrap: break-word;
   }
 
   .hero__lead {
@@ -55,5 +56,12 @@ const { hero } = Astro.props;
 
   .hero__cta:hover {
     transform: translateY(-2px);
+  }
+
+  // With reduced motion the lift is dropped, not only its transition (spec 0012, CB-2; UX-35).
+  @media (prefers-reduced-motion: reduce) {
+    .hero__cta:hover {
+      transform: none;
+    }
   }
 </style>

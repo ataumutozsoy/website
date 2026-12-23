@@ -58,12 +58,15 @@ const { services } = Astro.props;
     }
   }
 
+  // min-width: 0 lets the single grid column shrink below its longest word, which then wraps (spec 0012, CB-1).
   .services__card {
+    min-width: 0;
     padding: $space-4 $space-2;
     border: 1px solid $color-border;
     border-top: 4px solid $color-accent;
     border-radius: $radius-1;
     background: $color-surface;
+    overflow-wrap: anywhere;
   }
 
   .services__card-title {
