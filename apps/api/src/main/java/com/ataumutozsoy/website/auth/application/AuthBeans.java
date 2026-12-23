@@ -13,9 +13,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @EnableConfigurationProperties({AdminCredentials.class, AuthSettings.class})
 public class AuthBeans {
 
+  /**
+   * Argon2id at OWASP's minimum: 19 MiB of memory, 2 iterations, 1 lane; 16-byte salt, 32-byte hash
+   * (spec 0015, CB-3). A stored hash carries its own parameters, so hashes made with Spring's v5.8
+   * defaults (16 MiB) still verify; they are replaced when the password is rotated.
+   */
   @Bean
   PasswordEncoder passwordEncoder() {
-    return Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
+    return new Argon2PasswordEncoder(16, 32, 1, 19456, 2);
   }
 
   @Bean
