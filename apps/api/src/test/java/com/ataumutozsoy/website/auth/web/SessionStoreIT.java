@@ -52,9 +52,11 @@ class SessionStoreIT {
     return name;
   }
 
-  static ConfigurableApplicationContext start(String database) {
-    return new SpringApplication(WebsiteApplication.class)
-        .run("--DB_NAME=" + database, "--server.port=0", "--management.server.port=0");
+  static ConfigurableApplicationContext start(String database, String... extraArgs) {
+    String[] args = {"--DB_NAME=" + database, "--server.port=0", "--management.server.port=0"};
+    String[] all = java.util.Arrays.copyOf(args, args.length + extraArgs.length);
+    System.arraycopy(extraArgs, 0, all, args.length, extraArgs.length);
+    return new SpringApplication(WebsiteApplication.class).run(all);
   }
 
   static String base(ConfigurableApplicationContext app) {

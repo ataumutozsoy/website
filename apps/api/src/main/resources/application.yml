@@ -7,12 +7,8 @@ spring:
     url: jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
-    hikari:
-      # Health must answer well within the web's 2 s timeout while the database is down (AC-2,
-      # review M-1): the db check waits at most this long; the first request also pays ~0.3 s
-      # to start the management servlet.
-      connection-timeout: 500
-      validation-timeout: 250
+    # The pool keeps Hikari's normal timeouts (30 s to get a connection, 5 s to validate one): the
+    # "db" health check has its own bounded connections (DatabaseHealthIndicator, spec 0014).
   jpa:
     open-in-view: false # Known trap: hidden N+1 queries otherwise
     hibernate:

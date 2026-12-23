@@ -57,7 +57,11 @@ class FilterChainErrorProblemIT {
   @Test
   void aSessionLookupWhileTheDatabaseIsDownIsA503Problem() throws Exception {
     String database = SessionStoreIT.freshDatabase();
-    try (ConfigurableApplicationContext app = SessionStoreIT.start(database)) {
+    // The database is cut off and three session lookups follow; with the pool's restored 30 s
+    // timeout each would wait that long before failing. A short pool timeout keeps the test
+    // fast and changes no assertion (spec 0014, plan check round 1, M-2).
+    try (ConfigurableApplicationContext app =
+        SessionStoreIT.start(database, "--spring.datasource.hikari.connection-timeout=500")) {
       String base = SessionStoreIT.base(app);
       String session = SessionStoreIT.signIn(base);
 

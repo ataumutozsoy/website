@@ -14,8 +14,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * The "app" health component: the API version (from the build, never hand-written) and the applied
- * schema version (from Flyway). The database state itself is the standard "db" component. Reachable
- * only on the management port, inside the stack (spec 0001, AC-11).
+ * schema version (from Flyway). The database state itself is the "db" component ({@link
+ * DatabaseHealthIndicator}, spec 0014). Reachable only on the management port, inside the stack
+ * (spec 0001, AC-11).
  */
 @Component("app")
 public class AppHealthIndicator implements HealthIndicator {
