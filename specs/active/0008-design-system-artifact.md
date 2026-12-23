@@ -95,7 +95,8 @@ design proposals inside the artifact.
   Numbers preview labels each placeholder figure "Example, not shown on the site"; and the system
   holds no component the site does not have (R-8).
 - [ ] AC-7 — In each preview, dark and light both render with the theme's values from AC-1, and
-  with reduced motion on, nothing moves.
+  with reduced motion on no transition or animation runs; the site's own instant 2px hover offset on
+  `.hero__cta` is shown as it is and named in the Hero guideline (R-08, owner, 2026-12-23).
 - [ ] AC-8 — The README states the source commit and the date, the voice, the visual foundations,
   the motion rule and the iconography, and says the token file is the source of truth.
 - [ ] AC-9 — No file under `apps/` changes in the branch, and the artifact link appears nowhere
