@@ -114,8 +114,8 @@ design proposals inside the artifact.
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 2 (self-critique folded; R-08 AC-7 wording) |
+| Fix rounds | 2 |
+| Review findings: real / noise / deferred | 6 / 1 / 0 (plan check: 14 real, 1 noise) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 so far |
