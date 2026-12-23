@@ -45,6 +45,24 @@ const NAMED_COLOURS = new Set(
   ).split(' '),
 );
 
+/** Splits at commas outside brackets, so a default like map.get($m, red) stays whole. */
+function topLevelParts(text) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text[i];
+    if (c === '(' || c === '[' || c === '{') depth += 1;
+    else if (c === ')' || c === ']' || c === '}') depth -= 1;
+    else if (c === ',' && depth === 0) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start));
+  return parts;
+}
+
 /** The part of an at-rule's params that carries values (names and loop variables left out). */
 function valuePart(name, params) {
   if (name === 'include') {
@@ -60,8 +78,7 @@ function valuePart(name, params) {
     const open = params.indexOf('(');
     if (open < 0) return '';
     const inner = params.slice(open + 1, params.lastIndexOf(')'));
-    return inner
-      .split(',')
+    return topLevelParts(inner)
       .map((p) => (p.includes(':') ? p.slice(p.indexOf(':') + 1) : ''))
       .join(' ');
   }
@@ -85,7 +102,9 @@ export function findRawValues(text) {
     if (NAMED_COLOURS.has(m[1].toLowerCase())) found.push(['a named colour', m[1]]);
   }
   // A number directly followed by a unit identifier or %, scientific notation read as a number.
-  for (const m of s.matchAll(/(?<![\w$.-])(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|[a-zA-Z]+(?![\w-]))/g)) {
+  for (const m of s.matchAll(
+    /(?<![\w$.-])(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|[a-zA-Z]+(?![\w-]))/g,
+  )) {
     if (m[2] !== '%' && /^e\d/i.test(m[2])) continue;
     found.push(['a raw length', m[0]]);
   }
