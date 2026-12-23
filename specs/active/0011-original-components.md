@@ -3,7 +3,7 @@
 - Status: Draft
 - Mode: lite
 - Plan: `specs/plans/0011-plan.md`
-- Self-critique: pending
+- Self-critique: done
 
 ## Intent
 The owner likes how large security-company sites present themselves, and named
@@ -39,13 +39,25 @@ change to the site's code; no new tokens.
 - **R-3 — This site's system only.** Every colour, font, size, weight, space, radius and width
   comes from the existing tokens (`_tokens.scss`, as mirrored in the design system). A value the
   design needs that has no token is not added; it is listed as a proposal for a later
-  `_tokens.scss` spec.
+  `_tokens.scss` spec. The only breakpoint is the site's existing 40rem; any other width is a
+  token proposal.
+- **R-3a — Styles.** The new components' CSS is a clearly marked "Proposed" section appended to the
+  system's `components/bundle.css`, written only with `var(--<token>)` values; the site's own CSS
+  in that file is not touched.
 - **R-4 — Content.** Copy follows the site's voice (`docs/design.md` area (f)). Where real content
   does not exist yet (posts, customer quotes, figures), the preview uses placeholder content, each
   item visibly labelled "Example". No invented customer, quote or figure is presented as real.
+  - Images: the site has no photographs and stock images would be invented content, so an image
+    area is a fixed-ratio `color-raised` block labelled "Example image".
+  - Testimonials: every quote is an example; the guideline says a real quote on the site needs
+    the quoted person's written consent, which makes that page's spec a personal-data spec
+    (`docs/domain.md`, Sensitive areas).
 - **R-5 — States and motion.** Each component specifies and previews its states (rest, hover,
-  keyboard focus, selected tab, empty list). Nothing autoplays or rotates on its own; any
+  keyboard focus, selected tab, empty list, and for the tabbed showcase JavaScript unavailable:
+  every panel shown in order, UX-33, UX-37). Nothing autoplays or rotates on its own; any
   transition is short and stops with reduced motion (UX-34, UX-35, UX-36).
+- **R-5a — Announcement bar.** It is not dismissible (remembering a dismissal needs storage, which
+  needs its own spec), holds one link, and uses no urgency pressure (UX-48).
 - **R-6 — Accessible by construction.** Tabs follow the WAI-ARIA tabs pattern (arrow keys, one tab
   stop); every control is reachable and visibly focused; text contrast holds in both themes
   (UX-10, UX-11, UX-14, UX-19, UX-21).
@@ -80,7 +92,9 @@ change to the site's code; no new tokens.
   post exists.
 - [ ] AC-5 — Each state in R-5 has a preview, in dark and in light; nothing moves on its own, and
   with reduced motion nothing moves at all.
-- [ ] AC-6 — The tabbed showcase works with the keyboard as the WAI-ARIA tabs pattern says.
+- [ ] AC-6 — The tabbed showcase works with the keyboard as the WAI-ARIA tabs pattern says; its
+  preview script loads nothing from the network and respects reduced motion; with JavaScript off
+  every panel shows.
 - [ ] AC-7 — Text in every preview reaches 4.5:1 (3:1 for large text and non-text) in both themes.
 - [ ] AC-8 — Each guideline names its use, inputs, states, `UX-<n>` rules and reference principle.
 - [ ] AC-9 — The spec 0008 components and spec 0010 patterns are unchanged.
