@@ -5,3 +5,9 @@ packages:
 # @parcel/watcher: native file watcher for dev mode only — not needed for builds or check.
 allowBuilds:
   '@parcel/watcher': false
+
+# domutils <= 4.0.2 carries two High advisories (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr; spec 0009).
+# No parent release pulls in >= 4.1.0 yet (svgo → css-select, postcss-html → htmlparser2), and 3.x has
+# no backport. Remove this override once both chains depend on domutils >= 4.1.0 themselves.
+overrides:
+  domutils: '>=4.1.0'
