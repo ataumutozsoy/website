@@ -1,6 +1,6 @@
 # Spec 0010 — Design system patterns
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0010-plan.md`
 - Self-critique: done
