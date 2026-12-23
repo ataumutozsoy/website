@@ -61,7 +61,9 @@ $space-8: 4rem;
 $max-width: 64rem;
 
 // Type scale (spec 0006, R-2): one family, a display size for the hero, body at least 16 px.
-$font-size-display: clamp(2.75rem, 9vw, 6rem);
+// The lower bound also stays under 14vw, so text-only zoom at 320 CSS px cannot push the hero headline past
+// the screen (spec 0012, CB-1); page zoom is unaffected.
+$font-size-display: clamp(min(2.75rem, 14vw), 9vw, 6rem);
 $font-size-h1: clamp(2rem, 5vw, 3rem);
 $font-size-h2: clamp(1.75rem, 4vw, 2.5rem);
 $font-size-h3: 1.25rem;
@@ -75,3 +77,7 @@ $line-height-tight: 1.05;
 $line-height-body: 1.5;
 $radius-1: 0.5rem;
 $radius-pill: 999px;
+
+// Minimum pointer-target size, 44 × 44 CSS px (spec 0012, CB-3; UX-19 asks for 24 px, this is the comfortable
+// size the design system's proposed components aim for). No component uses it yet.
+$target-size: 2.75rem;

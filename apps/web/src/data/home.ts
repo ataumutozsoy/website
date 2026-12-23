@@ -1,4 +1,4 @@
-// The home page's text (spec 0006, R-5). One typed object, not page markup, so that spec 0008 can
+// The home page's text (spec 0006, R-5). One typed object, not page markup, so that a later spec can
 // move it to the database and the admin panel without touching the page.
 // DRAFT: written for spec 0006 and to be replaced by the owner before launch (specs/backlog.md).
 // `numbers` stays empty until the owner gives true figures: the band is left out, never invented.
