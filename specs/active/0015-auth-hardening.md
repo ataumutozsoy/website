@@ -1,6 +1,6 @@
 # Spec 0015 — Sign-in hardening from the backlog (mini)
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0015-plan.md`
 - Self-critique: done
