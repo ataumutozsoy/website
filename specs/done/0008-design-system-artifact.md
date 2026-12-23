@@ -1,6 +1,6 @@
 # Spec 0008 — Design system artifact
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0008-plan.md`
 - Self-critique: done
@@ -81,35 +81,35 @@ design proposals inside the artifact.
   code; new design decisions.
 
 ## Acceptance criteria
-- [ ] AC-1 — Every colour role in both palette maps of `_tokens.scss` appears in the system with
+- [x] AC-1 — Every colour role in both palette maps of `_tokens.scss` appears in the system with
   the same name and the same dark and light values; no colour appears that is not in the file.
-- [ ] AC-2 — Every type, spacing, radius and layout token in `_tokens.scss` appears with its exact
+- [x] AC-2 — Every type, spacing, radius and layout token in `_tokens.scss` appears with its exact
   value; none is missing and none is added.
-- [ ] AC-3 — Every token in the system has a non-empty usage note.
-- [ ] AC-4 — For each pair in `contrast-pairs.ts`, the stated ratio in each theme equals the
+- [x] AC-3 — Every token in the system has a non-empty usage note.
+- [x] AC-4 — For each pair in `contrast-pairs.ts`, the stated ratio in each theme equals the
   contrast test's value to two decimals.
-- [ ] AC-5 — The system's font is the same file as `apps/web/public/fonts/Inter-latin-var.woff2`
+- [x] AC-5 — The system's font is the same file as `apps/web/public/fonts/Inter-latin-var.woff2`
   (identical checksum), and the README names its licence (SIL OFL 1.1).
-- [ ] AC-6 — Every component file under `apps/web/src/components/` has a guideline and a preview
+- [x] AC-6 — Every component file under `apps/web/src/components/` has a guideline and a preview
   in the system; every state the plan lists from the component source (R-6) has a preview; the
   Numbers preview labels each placeholder figure "Example, not shown on the site"; and the system
   holds no component the site does not have (R-8).
-- [ ] AC-7 — In each preview, dark and light both render with the theme's values from AC-1, and
+- [x] AC-7 — In each preview, dark and light both render with the theme's values from AC-1, and
   with reduced motion on no transition or animation runs; the site's own instant 2px hover offset on
   `.hero__cta` is shown as it is and named in the Hero guideline (R-08, owner, 2026-12-23).
-- [ ] AC-8 — The README states the source commit and the date, the voice, the visual foundations,
+- [x] AC-8 — The README states the source commit and the date, the voice, the visual foundations,
   the motion rule and the iconography, and says the token file is the source of truth.
-- [ ] AC-9 — No file under `apps/` changes in the branch, and the artifact link appears nowhere
+- [x] AC-9 — No file under `apps/` changes in the branch, and the artifact link appears nowhere
   under `docs/` or `apps/`.
-- [ ] AC-10 — The artifact contains no contact data, secret or credential (a search of its files
+- [x] AC-10 — The artifact contains no contact data, secret or credential (a search of its files
   finds none).
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
