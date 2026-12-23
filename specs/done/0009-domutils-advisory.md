@@ -1,6 +1,6 @@
 # Spec 0009 — Lift domutils past the High advisories (mini)
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0009-plan.md`
 - Self-critique: done
@@ -19,23 +19,23 @@ line, which has no backport), so the fix is a pnpm override, and the check retur
 without lowering the audit level.
 
 ## Changed behavior
-- [ ] CB-1 — `pnpm audit --audit-level high` at the repository root reports no High or Critical
+- [x] CB-1 — `pnpm audit --audit-level high` at the repository root reports no High or Critical
   advisory, so the `deps-audit` step of `./scripts/check` (full) passes.
-- [ ] CB-2 — Every `domutils` entry in `pnpm-lock.yaml` resolves to a version >= 4.1.0, and the
+- [x] CB-2 — Every `domutils` entry in `pnpm-lock.yaml` resolves to a version >= 4.1.0, and the
   lockfile records the override that forces it (`overrides: domutils: '>=4.1.0'`).
-- [ ] CB-3 — The override lives in `pnpm-workspace.yaml` (the file pnpm reads its workspace
+- [x] CB-3 — The override lives in `pnpm-workspace.yaml` (the file pnpm reads its workspace
   settings from, next to `allowBuilds`), with a comment naming the two advisories and the
   condition for removing it (a release of svgo/css-select and postcss-html/htmlparser2 that
   depends on `domutils` >= 4.1.0).
 
 ## Preserved behavior
-- [ ] PB-1 — `scripts/check.conf` keeps `deps-audit: pnpm audit --audit-level high` unchanged;
+- [x] PB-1 — `scripts/check.conf` keeps `deps-audit: pnpm audit --audit-level high` unchanged;
   no step is skipped, removed or weakened (`docs/security.md`: High/Critical fail the check).
-- [ ] PB-2 — `web-lint` (stylelint over `.astro` files through postcss-html → htmlparser2 →
+- [x] PB-2 — `web-lint` (stylelint over `.astro` files through postcss-html → htmlparser2 →
   domutils) passes with the same configuration and no new suppressions.
-- [ ] PB-3 — `web-build` (`astro build`, which carries svgo → css-select → domutils) passes, and
+- [x] PB-3 — `web-build` (`astro build`, which carries svgo → css-select → domutils) passes, and
   the other steps of the full profile stay green: `./scripts/check` full green in CI on HEAD.
-- [ ] PB-4 — No direct dependency of `apps/web` changes version (`apps/web/package.json` and the
+- [x] PB-4 — No direct dependency of `apps/web` changes version (`apps/web/package.json` and the
   root `package.json` are untouched); only the `domutils` subtree (`domutils`, `domhandler`,
   `domelementtype`, `dom-serializer`, `entities` under it) moves in the lockfile.
 
@@ -46,7 +46,7 @@ without lowering the audit level.
 - OWASP Dependency-Check for the API (deferred, B-2).
 
 ## Definition of Done
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Criterion ↔ evidence table complete for CB-* **and** PB-* (UI: before/after screenshots, agent-captured, judged at SHIP)
-- [ ] Spec moved to `specs/done/` (immutable there)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Criterion ↔ evidence table complete for CB-* **and** PB-* (UI: before/after screenshots, agent-captured, judged at SHIP)
+- [x] Spec moved to `specs/done/` (immutable there)
