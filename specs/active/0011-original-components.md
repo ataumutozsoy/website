@@ -110,8 +110,8 @@ change to the site's code; no new tokens.
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 2 (R-1 inventory and principles; self-critique folded) |
+| Fix rounds | 1 |
+| Review findings: real / noise / deferred | 4 / 0 / 0 (plan check: 17 real) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 so far |
