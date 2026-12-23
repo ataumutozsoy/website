@@ -17,7 +17,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@linkplain #confirmFailure confirmed} as a failure, or the address is {@linkplain #clear
  * cleared} on a success, or the slot is {@linkplain #release released} when the check never
  * finished (round 2, L-8). Failures older than the window are pruned on every access, and an
- * address with nothing left is removed (round 3, I-3).
+ * address with nothing left is removed (round 3, I-3). A periodic {@linkplain #sweep sweep} removes
+ * an address that stopped trying, so the map does not grow with every address that failed once
+ * (spec 0015, CB-2).
  */
 public final class FailedAttempts {
 
@@ -103,6 +105,22 @@ public final class FailedAttempts {
           Entry left = new Entry(entry.failures(), Math.max(0, entry.pending() - 1));
           return left.isEmpty() ? null : left;
         });
+  }
+
+  /**
+   * Removes every address with no failure inside the window and no attempt in flight. Each address
+   * is checked atomically, as in {@link #reserve}, so a concurrent attempt is never lost.
+   */
+  public void sweep() {
+    Instant now = clock.instant();
+    for (String address : entries.keySet()) {
+      entries.computeIfPresent(
+          address,
+          (key, current) -> {
+            Entry entry = prune(current, now);
+            return entry.isEmpty() ? null : entry;
+          });
+    }
   }
 
   /** How many addresses are held in memory; for tests of the pruning. */

@@ -11,8 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ataumutozsoy.website.auth.application.AuthSettings;
 import com.ataumutozsoy.website.support.PostgresDatabase;
 import jakarta.servlet.http.Cookie;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -26,9 +28,13 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.config.FixedDelayTask;
+import org.springframework.scheduling.config.ScheduledTask;
+import org.springframework.scheduling.config.ScheduledTaskHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -51,6 +57,7 @@ class AuthIT {
 
   @Autowired MockMvc mvc;
   @Autowired JdbcTemplate jdbc;
+  @Autowired ApplicationContext context;
 
   @BeforeAll
   static void database() {
@@ -339,6 +346,20 @@ class AuthIT {
   }
 
   // --- AC-5: rate limit ----------------------------------------------------------------------
+
+  @Test
+  void failedAttemptsAreSweptOncePerRateLimitWindow() {
+    // Spec 0015, CB-2: a periodic sweep, at least once per window.
+    Duration window = context.getBean(AuthSettings.class).rateLimit().window();
+    List<Duration> fixedDelays =
+        context.getBeansOfType(ScheduledTaskHolder.class).values().stream()
+            .flatMap(holder -> holder.getScheduledTasks().stream())
+            .map(ScheduledTask::getTask)
+            .filter(FixedDelayTask.class::isInstance)
+            .map(task -> ((FixedDelayTask) task).getIntervalDuration())
+            .toList();
+    assertThat(fixedDelays).contains(window);
+  }
 
   @Test
   void theSixthFailureIsBlockedEvenWithCorrectCredentials() throws Exception {

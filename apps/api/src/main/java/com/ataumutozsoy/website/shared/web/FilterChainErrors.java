@@ -28,8 +28,9 @@ public class FilterChainErrors {
 
   /**
    * A request the security firewall refuses (a {@code ;}, an encoded {@code ..}, a {@code //}): a
-   * 400 Problem Details, not Boot's default error map. Spring Security uses this bean in place of
-   * its default, which rethrows to the container.
+   * 400 Problem Details, written here. Spring Security uses this bean in place of its default,
+   * {@code HttpStatusRequestRejectedHandler}, which sends a bare 400 through {@code sendError} and
+   * so leaves the body to Boot's error map (spec 0015, B-19).
    */
   @Bean
   RequestRejectedHandler requestRejectedHandler() {

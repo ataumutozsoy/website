@@ -6,6 +6,7 @@ import static com.ataumutozsoy.website.support.PostgresDatabase.admin;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ataumutozsoy.website.WebsiteApplication;
+import com.ataumutozsoy.website.support.AdminHttp;
 import com.ataumutozsoy.website.support.PostgresDatabase;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -15,7 +16,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
-import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 import org.springframework.session.jdbc.JdbcIndexedSessionRepository;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Spec 0007, AC-7 (R-4) on the real session store, over HTTP. Each case has a database of its own
@@ -38,7 +37,6 @@ import tools.jackson.databind.json.JsonMapper;
  */
 class SessionStoreIT {
 
-  private static final JsonMapper JSON = new JsonMapper();
   private static final HttpClient HTTP = HttpClient.newHttpClient();
 
   @BeforeAll
@@ -80,25 +78,7 @@ class SessionStoreIT {
   }
 
   static HttpResponse<String> signInResponse(String base) throws Exception {
-    HttpResponse<String> csrf =
-        HTTP.send(
-            HttpRequest.newBuilder(URI.create(base + "/api/auth/csrf")).build(),
-            HttpResponse.BodyHandlers.ofString());
-    String token = JSON.readTree(csrf.body()).get("token").asString();
-    String body =
-        JSON.writeValueAsString(
-            Map.of("username", ADMIN_USERNAME, "password", ADMIN_SENTINEL_PASSWORD));
-    HttpResponse<String> response =
-        HTTP.send(
-            HttpRequest.newBuilder(URI.create(base + "/api/auth/session"))
-                .header("content-type", "application/json")
-                .header("cookie", "XSRF-TOKEN=" + cookieValue(csrf, "XSRF-TOKEN"))
-                .header("X-XSRF-TOKEN", token)
-                .header(ClientAddress.HEADER, "192.0.2.77")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build(),
-            HttpResponse.BodyHandlers.ofString());
-    return response;
+    return AdminHttp.signInResponse(base, ADMIN_USERNAME, ADMIN_SENTINEL_PASSWORD);
   }
 
   static int whoAmI(String base, String session) throws Exception {

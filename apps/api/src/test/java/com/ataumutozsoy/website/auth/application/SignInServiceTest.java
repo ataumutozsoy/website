@@ -114,6 +114,16 @@ class SignInServiceTest {
         .isEqualTo(new SignInResult.SignedIn("owner"));
   }
 
+  @Test
+  void theAppsEncoderHashesAtOwaspsMinimumAndTheDummyHashFollowsIt() {
+    // Spec 0015, CB-3: Argon2id, 19 MiB, 2 iterations, 1 lane.
+    PasswordEncoder appEncoder = new AuthBeans().passwordEncoder();
+    SignInService withAppEncoder = new SignInService(admins, appEncoder, attempts, CLOCK);
+
+    assertThat(parameters(appEncoder.encode("x"))).isEqualTo("$argon2id$v=19$m=19456,t=2,p=1");
+    assertThat(parameters(withAppEncoder.dummyHash())).isEqualTo("$argon2id$v=19$m=19456,t=2,p=1");
+  }
+
   private static String parameters(String hash) {
     return hash.substring(0, hash.lastIndexOf('$', hash.lastIndexOf('$') - 1));
   }

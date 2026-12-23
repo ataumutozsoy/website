@@ -85,10 +85,13 @@ public class SecurityConfig {
     return cookies;
   }
 
-  /** Where the sign-in endpoint saves the context, and the chain loads it from. */
+  /**
+   * Where the sign-in endpoint saves the context, and the chain loads it from; a stored context
+   * that can no longer be read counts as none (spec 0015, CB-1).
+   */
   @Bean
-  SecurityContextRepository securityContextRepository() {
-    return new HttpSessionSecurityContextRepository();
+  SecurityContextRepository securityContextRepository(Clock clock) {
+    return new ReadableSessionContextRepository(new HttpSessionSecurityContextRepository(), clock);
   }
 
   /** What a sign-in made in a controller must do itself (plan check round 1, M-1). */

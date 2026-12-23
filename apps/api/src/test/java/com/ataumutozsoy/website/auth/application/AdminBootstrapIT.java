@@ -7,7 +7,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ataumutozsoy.website.WebsiteApplication;
+import com.ataumutozsoy.website.support.AdminHttp;
 import com.ataumutozsoy.website.support.PostgresDatabase;
+import java.net.http.HttpResponse;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
@@ -16,8 +18,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
@@ -136,6 +140,61 @@ class AdminBootstrapIT {
                   .queryForObject("SELECT count(*) FROM admin_users", Integer.class))
           .isEqualTo(1);
       assertThat(sessionRows(app)).isZero();
+    }
+  }
+
+  static String base(ConfigurableApplicationContext app) {
+    return "http://localhost:" + ((WebServerApplicationContext) app).getWebServer().getPort();
+  }
+
+  @Test
+  void aNewHashUsesOwaspsMinimumParameters() {
+    // Spec 0015, CB-3.
+    try (ConfigurableApplicationContext app =
+        start(freshDatabase(), "owner", ADMIN_SENTINEL_PASSWORD)) {
+      assertThat((String) storedAdmin(app).get("password_hash"))
+          .startsWith("$argon2id$v=19$m=19456,t=2,p=1$");
+    }
+  }
+
+  @Test
+  void aHashWithTheOldParametersIsKeptAndStillSignsIn() throws Exception {
+    // Spec 0015, PB-1: a hash stored before CB-3 (Spring's v5.8 defaults) is not re-hashed.
+    String db = freshDatabase();
+    String old =
+        Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8().encode(ADMIN_SENTINEL_PASSWORD);
+    assertThat(old).startsWith("$argon2id$v=19$m=16384,t=2,p=1$");
+    try (ConfigurableApplicationContext app = start(db, "owner", ADMIN_SENTINEL_PASSWORD)) {
+      app.getBean(JdbcTemplate.class).update("UPDATE admin_users SET password_hash = ?", old);
+    }
+    try (ConfigurableApplicationContext app = start(db, "owner", ADMIN_SENTINEL_PASSWORD)) {
+      assertThat(storedAdmin(app).get("password_hash")).isEqualTo(old);
+      HttpResponse<String> signedIn =
+          AdminHttp.signInResponse(base(app), "owner", ADMIN_SENTINEL_PASSWORD);
+      assertThat(signedIn.statusCode()).isEqualTo(200);
+      assertThat(storedAdmin(app).get("password_hash")).isEqualTo(old);
+    }
+  }
+
+  @Test
+  void afterAUsernameRotationOnlyTheNewUsernameSignsIn() throws Exception {
+    // Spec 0015, PB-2 (B-18): proven by a sign-in, not only by the stored row.
+    String db = freshDatabase();
+    try (ConfigurableApplicationContext app = start(db, "owner", ADMIN_SENTINEL_PASSWORD)) {
+      assertThat(AdminHttp.signInResponse(base(app), "owner", ADMIN_SENTINEL_PASSWORD).statusCode())
+          .isEqualTo(200);
+    }
+    try (ConfigurableApplicationContext app = start(db, "new-owner", ADMIN_SENTINEL_PASSWORD)) {
+      HttpResponse<String> unknown =
+          AdminHttp.signInResponse(base(app), "nobody-else", ADMIN_SENTINEL_PASSWORD);
+      HttpResponse<String> old =
+          AdminHttp.signInResponse(base(app), "owner", ADMIN_SENTINEL_PASSWORD);
+      assertThat(old.statusCode()).isEqualTo(401);
+      assertThat(old.body()).isEqualTo(unknown.body());
+
+      HttpResponse<String> renamed =
+          AdminHttp.signInResponse(base(app), "new-owner", ADMIN_SENTINEL_PASSWORD);
+      assertThat(renamed.statusCode()).isEqualTo(200);
     }
   }
 

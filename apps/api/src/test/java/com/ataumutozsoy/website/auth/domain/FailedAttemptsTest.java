@@ -168,4 +168,58 @@ class FailedAttemptsTest {
     assertThat(checks.get()).isEqualTo(5);
     assertThat(attempts.reserve(HOME)).isInstanceOf(Reservation.Blocked.class);
   }
+
+  // --- spec 0015, CB-2: the periodic sweep -----------------------------------------------------
+
+  @Test
+  void theSweepForgetsAnAddressWhoseFailuresLeftTheWindow() {
+    fail(HOME);
+    clock.advance(WINDOW.plusSeconds(1));
+
+    attempts.sweep();
+
+    assertThat(attempts.trackedAddresses()).isZero();
+  }
+
+  @Test
+  void theSweepKeepsAFailureInsideTheWindowAndItStillCounts() {
+    for (int i = 0; i < 5; i++) {
+      fail(HOME);
+    }
+    clock.advance(WINDOW.minusSeconds(1));
+
+    attempts.sweep();
+
+    assertThat(attempts.trackedAddresses()).isEqualTo(1);
+    assertThat(attempts.reserve(HOME)).isInstanceOf(Reservation.Blocked.class);
+  }
+
+  @Test
+  void theSweepKeepsAnAttemptInFlight() {
+    assertThat(attempts.reserve(HOME)).isInstanceOf(Reservation.Granted.class);
+    clock.advance(WINDOW.plusSeconds(1));
+
+    attempts.sweep();
+
+    assertThat(attempts.trackedAddresses()).isEqualTo(1);
+  }
+
+  @Test
+  void theSweepOnlyRemovesWhatHasExpired() {
+    fail(HOME);
+    clock.advance(WINDOW.minusMinutes(1));
+    fail(OTHER);
+    clock.advance(Duration.ofMinutes(2));
+
+    attempts.sweep();
+
+    assertThat(attempts.trackedAddresses()).isEqualTo(1);
+  }
+
+  @Test
+  void aSweepOfNothingIsHarmless() {
+    attempts.sweep();
+
+    assertThat(attempts.trackedAddresses()).isZero();
+  }
 }
