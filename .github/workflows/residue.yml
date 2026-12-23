@@ -11,6 +11,11 @@ on:
       - scripts/residue
       - .github/workflows/residue.yml
 
+# A newer push on the same branch cancels the run it supersedes: a residue run takes ~20 minutes.
+concurrency:
+  group: residue-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   residue:
     runs-on: ubuntu-latest
