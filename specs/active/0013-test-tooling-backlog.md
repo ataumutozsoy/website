@@ -1,6 +1,6 @@
 # Spec 0013 — Test and tooling backlog (mini)
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0013-plan.md`
 - Self-critique: done
