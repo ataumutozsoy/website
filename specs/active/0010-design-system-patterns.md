@@ -86,8 +86,9 @@ is a refactor for another spec), and no redesign.
 - [ ] AC-7 — Each guideline says when to use the pattern, what the consumer provides, and the
   `UX-<n>` rules it carries.
 - [ ] AC-8 — The eleven component entries and their files are unchanged.
-- [ ] AC-9 — Keyboard focus is visible on every interactive preview, and with reduced motion on
-  nothing moves.
+- [ ] AC-9 — Keyboard focus is visible on every interactive preview, and with reduced motion on no
+  transition or animation runs; the site's own instant 2px hover offset on `.hero__cta` is shown as
+  it is and named as an observed difference (R-08, owner, 2026-12-23).
 - [ ] AC-10 — No file under `apps/` or `docs/` changes, and the artifact holds no contact data,
   secret or credential.
 
