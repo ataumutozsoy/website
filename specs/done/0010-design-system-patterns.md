@@ -1,6 +1,6 @@
 # Spec 0010 — Design system patterns
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0010-plan.md`
 - Self-critique: done
@@ -72,32 +72,32 @@ is a refactor for another spec), and no redesign.
   on the site, fixing the observed differences.
 
 ## Acceptance criteria
-- [ ] AC-1 — Each of the nine patterns in R-1 has a guideline and a preview in a "Patterns" group.
-- [ ] AC-2 — Every value a pattern states matches the site's built CSS for that pattern; where a
+- [x] AC-1 — Each of the nine patterns in R-1 has a guideline and a preview in a "Patterns" group.
+- [x] AC-2 — Every value a pattern states matches the site's built CSS for that pattern; where a
   token exists, the pattern names it.
-- [ ] AC-3 — Each pattern names the site components that use it, and the names match the code.
-- [ ] AC-4 — Each state the site gives a pattern has a preview, in dark and in light; hover and focus
+- [x] AC-3 — Each pattern names the site components that use it, and the names match the code.
+- [x] AC-4 — Each state the site gives a pattern has a preview, in dark and in light; hover and focus
   states are checked live in VERIFY with the pseudo-state forced (screenshots outside the repo).
-- [ ] AC-5 — Every preview element carries the class and scoped attribute it has on the site, the
+- [x] AC-5 — Every preview element carries the class and scoped attribute it has on the site, the
   previews load no stylesheet other than the system's own, and no class used in a preview collides
   with a type-style class in `tokens.css`.
-- [ ] AC-6 — Each pattern with instances that differ on the site lists every difference with its
+- [x] AC-6 — Each pattern with instances that differ on the site lists every difference with its
   source files; a pattern with none says so.
-- [ ] AC-7 — Each guideline says when to use the pattern, what the consumer provides, and the
+- [x] AC-7 — Each guideline says when to use the pattern, what the consumer provides, and the
   `UX-<n>` rules it carries.
-- [ ] AC-8 — The eleven component entries and their files are unchanged.
-- [ ] AC-9 — Keyboard focus is visible on every interactive preview, and with reduced motion on no
+- [x] AC-8 — The eleven component entries and their files are unchanged.
+- [x] AC-9 — Keyboard focus is visible on every interactive preview, and with reduced motion on no
   transition or animation runs; the site's own instant 2px hover offset on `.hero__cta` is shown as
   it is and named as an observed difference (R-08, owner, 2026-12-23).
-- [ ] AC-10 — No file under `apps/` or `docs/` changes, and the artifact holds no contact data,
+- [x] AC-10 — No file under `apps/` or `docs/` changes, and the artifact holds no contact data,
   secret or credential.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
