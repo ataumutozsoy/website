@@ -20,7 +20,11 @@ set -u
 cd "$(dirname "$0")/.."
 
 PROJECT=website-smoke
-URL=http://127.0.0.1:4321/
+# Its own port, so check passes while the local stack runs on 4321 (spec 0013, CB-3). Exported as well,
+# because compose lets a WEB_PORT in the shell override the env file.
+WEB_PORT=14321
+export WEB_PORT
+URL=http://127.0.0.1:$WEB_PORT/
 STATUS_URL=${URL}status
 tmp=$(mktemp -d)
 env_file="$tmp/smoke.env"
@@ -31,8 +35,8 @@ admin_user="smoke-admin-$(rand)"
 admin_pw="smoke-admin-pw-$(rand)"
 admin_pw2="smoke-admin-pw2-$(rand)"
 write_env() { # $1: the admin password
-  printf 'DB_NAME=website\nDB_USER=website\nDB_PASSWORD=%s\nADMIN_USERNAME=%s\nADMIN_PASSWORD=%s\n' \
-    "$password" "$admin_user" "$1" >"$env_file"
+  printf 'DB_NAME=website\nDB_USER=website\nDB_PASSWORD=%s\nADMIN_USERNAME=%s\nADMIN_PASSWORD=%s\nWEB_PORT=%s\n' \
+    "$password" "$admin_user" "$1" "$WEB_PORT" >"$env_file"
 }
 write_env "$admin_pw"
 compose() { docker compose -p "$PROJECT" -f infra/docker-compose.yml --env-file "$env_file" "$@"; }
@@ -52,7 +56,7 @@ started() { compose logs --no-color api 2>/dev/null | grep -c 'Started WebsiteAp
 # The admin pages, as a browser without JavaScript uses them (spec 0007). The host is localhost,
 # which browsers and curl treat as secure, so the Secure cookies are kept (plan, Risks). Cookies
 # are tracked by hand from each Set-Cookie: SESSION and XSRF-TOKEN, nothing else.
-ADMIN=http://localhost:4321
+ADMIN=http://localhost:$WEB_PORT
 session=
 xsrf=
 jar() {
@@ -75,7 +79,7 @@ call() {
   shift 2
   c=$(jar)
   set -- -s -o "$tmp/b" -D "$tmp/h" -w '%{http_code}' --max-time 10 \
-    --resolve localhost:4321:127.0.0.1 -X "$method" "$@"
+    --resolve localhost:$WEB_PORT:127.0.0.1 -X "$method" "$@"
   [ -n "$c" ] && set -- "$@" -H "Cookie: $c"
   [ "$method" = POST ] && set -- "$@" -H "Origin: $ADMIN"
   code=$(curl "$@" "$ADMIN$path" 2>/dev/null) || code=000

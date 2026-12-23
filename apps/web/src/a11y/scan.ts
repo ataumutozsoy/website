@@ -41,8 +41,17 @@ function lines(label: string, results: axe.Result[]): string[] {
   return results.flatMap((r) => r.nodes.map((n) => `${label} · ${r.id} · ${n.target.join(' ')}`));
 }
 
+export interface ScanOptions {
+  /** Extra axe configuration applied before the run; a test seam only (spec 0013, CB-1). */
+  configure?: axe.Spec;
+}
+
 /** Scans one document. `label` names the page and state, e.g. `index · status shown`. */
-export async function scanHtml(html: string, label: string): Promise<ScanResult> {
+export async function scanHtml(
+  html: string,
+  label: string,
+  options: ScanOptions = {},
+): Promise<ScanResult> {
   const dom = new JSDOM(html, { runScripts: 'outside-only' });
   try {
     const win = dom.window as unknown as Window & { axe: typeof axe; eval(src: string): void };
@@ -52,6 +61,7 @@ export async function scanHtml(html: string, label: string): Promise<ScanResult>
     win.document.elementFromPoint = () => null;
     win.document.elementsFromPoint = () => [];
     win.eval(axe.source);
+    if (options.configure) win.axe.configure(options.configure);
     const rules: Record<string, { enabled: boolean }> = {};
     for (const id of EXTRA_RULES) rules[id] = { enabled: true };
     for (const id of LAYOUT_RULES) rules[id] = { enabled: false };

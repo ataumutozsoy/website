@@ -42,7 +42,8 @@ services:
       API_HEALTH_URL: http://api:8081/actuator/health
       API_URL: http://api:8080 # sign-in endpoints (spec 0007), internal network only
     ports:
-      - '127.0.0.1:4321:4321'
+      # WEB_PORT moves the local site off 4321 (spec 0013, CB-3); still loopback only.
+      - '127.0.0.1:${WEB_PORT:-4321}:4321'
     depends_on:
       - api
 

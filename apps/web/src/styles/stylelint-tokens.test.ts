@@ -161,3 +161,58 @@ describe('colour functions inside the token file raise no UX-24 warning (spec 00
     expect(await lint(code)).toEqual([]);
   });
 });
+
+describe('raw values in Sass at-rule parameters are refused (spec 0013, CB-2)', () => {
+  it.each([
+    ['a hex colour in @include', '@include x(#fff);\n'],
+    ['a named colour in @include', '@include x(red);\n'],
+    ['a raw length in @include', '@include x(4px);\n'],
+    ['a CSS colour function in @include', '@include x(rgb(0 0 0));\n'],
+    ['a Sass colour function in @include', '@include x(color.mix($a, $b));\n'],
+    ['a legacy Sass colour function in @include', '@include x(lighten($a, 10));\n'],
+    ['a unit outside the common list (dvh)', '@include x(1dvh);\n'],
+    ['a raw value inside interpolation', '@include x(#{#fff});\n'],
+    ['a raw length in @return', '@function f() {\n  @return 4px;\n}\n'],
+    ['a Sass colour function in @return', '@function f() {\n  @return color.complement($c);\n}\n'],
+    ['a raw length as a @mixin default', '@mixin m($p: 4px) {\n  margin: $p;\n}\n'],
+    ['a hex colour as a @function default', '@function f($c: #fff) {\n  @return $c;\n}\n'],
+    ['raw lengths in an @each list', '@each $s in 1rem, 2rem {\n  .a {\n    margin: $s;\n  }\n}\n'],
+    ['named colours in an @each list', '@each $c in red, blue {\n  .a {\n    color: $c;\n  }\n}\n'],
+  ])('%s', async (_name, code) => {
+    expect(await refusals(code, 'main.scss')).not.toEqual([]);
+  });
+
+  it('refuses a raw length in an @include inside an .astro SCSS block', async () => {
+    const code =
+      '<div class="a"></div>\n<style lang="scss">\n  .a {\n    @include x(4px);\n  }\n</style>\n';
+    expect(await refusals(code, 'Component.astro')).not.toEqual([]);
+  });
+});
+
+describe('tokens, unitless numbers and keywords in at-rules stay green (spec 0013, CB-2, PB-1)', () => {
+  it.each([
+    [
+      'tokens whose names contain a colour word',
+      '@include theme-properties($palette-red-ish, dark);\n',
+    ],
+    ['tokens, unitless numbers and zero', '@include x($space-1, 2, 0);\n'],
+    ['a keyword argument with a token', '@include x($name: $space-1);\n'],
+    ['token and unitless defaults', '@mixin m($p: $space-1, $n: 2) {\n  margin: $p;\n}\n'],
+    [
+      'an @each over a token map',
+      '@each $role, $value in $palette {\n  .a {\n    color: $value;\n  }\n}\n',
+    ],
+    ['token arithmetic in @return', '@function f($a) {\n  @return $a * 2;\n}\n'],
+    ['a quoted string', '@include x("4px red");\n'],
+    ['transparent and currentcolor', '@include x(transparent, currentcolor);\n'],
+    ['a mixin whose name holds a colour word', '@include red-box($space-1);\n'],
+    ['a native transform function', '@include x(scale(1.1));\n'],
+  ])('%s', async (_name, code) => {
+    expect(ux24(await lint(code))).toEqual([]);
+  });
+
+  it('allows raw values in at-rules in _tokens.scss', async () => {
+    const code = '@mixin m($p: 4px, $c: #fff) {\n  margin: $p;\n}\n@include m(red);\n';
+    expect(ux24(await lint(code, '_tokens.scss'))).toEqual([]);
+  });
+});
