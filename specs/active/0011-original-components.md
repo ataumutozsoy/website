@@ -17,7 +17,21 @@ done: no copy of the reference's layout, measurements, imagery, icons, copy or b
 change to the site's code; no new tokens.
 
 ## Requirements
-- **R-1 — Inventory.** [NEEDS CLARIFICATION: Which components go in? Recommendation: Announcement bar, Metric strip, Post card with its grid ("Latest"), Tabbed showcase, Testimonial card, CTA band — six components that fit a personal portfolio and blog. Left out: the mega menu (the site has two links), pricing bundles (the site sells no packages), the chat assistant and the cookie banner (UX-49, UX-50: no modal or tracking without a spec).]
+- **R-1 — Inventory.** Six components, chosen for a personal portfolio and blog (owner's decision,
+  2026-12-23): `AnnouncementBar`, `MetricStrip`, `PostCard` with its `LatestGrid`, `TabbedShowcase`,
+  `TestimonialCard`, `CtaBand`. Left out: a mega menu (the site has two links), pricing bundles (no
+  packages are sold), a chat assistant and a cookie banner (UX-49, UX-50).
+- **R-1a — Principles taken from the reference.** Only these general layout and interaction ideas,
+  each applied with this site's own tokens and words:
+  - the latest posts in an asymmetric grid on wide screens (a wide card beside a narrow one, then
+    the reverse), one column on narrow screens;
+  - a showcase with vertical tabs on wide screens that becomes an accordion on narrow screens;
+  - a row of article cards that scrolls sideways on narrow screens and forms equal columns on wide
+    screens;
+  - a slight image zoom on hover, off with reduced motion;
+  - short colour transitions on controls, and pointer targets of at least 44 × 44 CSS px.
+  The reference's colour values, font families, measurements and class names, including those in
+  the owner-supplied extraction `CrowdStrike_Web_Design_System.zip` (2026-12-23), are not used.
 - **R-2 — Original, not copied.** Each component is designed from principles written down in the
   spec's plan (what the reference does and why it works), never from the reference's markup, CSS,
   measurements, assets or text. No CrowdStrike name, logo, colour, font, icon, image or copy appears
