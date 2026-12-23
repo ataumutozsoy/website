@@ -1,5 +1,6 @@
 {
   "extends": ["stylelint-config-standard-scss"],
+  "plugins": ["./stylelint/ux24-at-rules.mjs"],
   "rules": {
     "selector-class-pattern": [
       "^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
@@ -84,7 +85,8 @@
       {
         "message": "UX-24: colours come only from tokens in src/styles/_tokens.scss; derive a colour there first (docs/design.md)"
       }
-    ]
+    ],
+    "local/ux24-at-rule-values": true
   },
   "overrides": [
     {
@@ -94,7 +96,8 @@
         "color-named": null,
         "function-disallowed-list": null,
         "declaration-property-value-allowed-list": null,
-        "scss/function-disallowed-list": null
+        "scss/function-disallowed-list": null,
+        "local/ux24-at-rule-values": null
       }
     },
     {

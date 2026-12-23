@@ -17,6 +17,8 @@ Start everything (web, API, database) — the site is then at http://127.0.0.1:4
 docker compose -f infra/docker-compose.yml --env-file .env up -d --build --wait
 ```
 
+Set `WEB_PORT` in `.env` to serve it on another local port (default 4321).
+
 Stop it and remove everything it created (containers, network, database volume):
 
 ```sh
