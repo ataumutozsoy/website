@@ -102,8 +102,8 @@ is a refactor for another spec), and no redesign.
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 2 (self-critique folded; R-08 AC-9 wording) |
+| Fix rounds | 1 |
+| Review findings: real / noise / deferred | 3 / 2 / 0 (plan check: 10 real) |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 so far |
