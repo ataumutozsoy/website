@@ -1,6 +1,6 @@
 # Spec 0014 — Database health check with its own timeout (mini)
 
-- Status: Draft
+- Status: Approved
 - Mode: lite
 - Plan: `specs/plans/0014-plan.md`
 - Self-critique: done
