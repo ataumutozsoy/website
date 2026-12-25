@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Build context: the repository root (pnpm workspace + lockfile).
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 ENV ASTRO_TELEMETRY_DISABLED=1
 RUN corepack enable
 WORKDIR /repo
@@ -11,7 +11,7 @@ COPY apps/web ./apps/web
 RUN pnpm --dir apps/web build && pnpm --filter @ataumutozsoy/web deploy --prod --legacy /out
 
 # Runtime stage: built server + production dependencies only, non-root.
-FROM node:24-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321 ASTRO_TELEMETRY_DISABLED=1
 WORKDIR /app
 COPY --from=build /out/node_modules ./node_modules
